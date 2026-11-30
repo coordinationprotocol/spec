@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coordinationprotocol.org/schemas/v0.1/create-board.schema.json",
+  "title": "CreateBoardInput",
+  "description": "Declarative input for creating a dual-surface coordination board composed of 1 to 20 atomic blocks.",
+  "type": "object",
+  "required": ["title", "blocks"],
+  "additionalProperties": false,
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+    "subtitle": { "type": "string", "maxLength": 260 },
+    "theme": {
+      "type": "string",
+      "enum": ["bistro", "storybook", "planner", "minimal"],
+      "default": "minimal"
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "description": "Optional preferred slug; servers MAY restrict custom slugs or assign random capability IDs."
+    },
+    "ttl_days": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Requested lifespan in days; servers MAY clamp to a policy maximum (e.g., 14 days)."
+    },
+    "grouping": { "type": "string", "enum": ["individual", "household"] },
+    "host_name": { "type": "string", "maxLength": 80 },
+    "agent_note": {
+      "type": "string",
+      "maxLength": 280,
+      "description": "Optional creator note for visiting assistants. Servers MUST sanitize control characters and emit it only at the end of envelopes as host_note_untrusted + note_handling."
+    },
+    "metadata": { "type": "object", "additionalProperties": true },
+    "parent_board_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "parent_host_token": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Verified against the parent board; MUST NOT be persisted or returned."
+    },
+    "inherit": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["participants", "households", "guardrails"] }
+    },
+    "chain_label": { "type": "string", "minLength": 1, "maxLength": 24 },
+    "known_participants": {
+      "type": "array",
+      "maxItems": 40,
+      "items": { "type": "string", "minLength": 1, "maxLength": 48 }
+    },
+    "known_households": {
+      "type": "array",
+      "maxItems": 40,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
+    "hold_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 600,
+      "description": "Hold duration on staged exclusive claims (default 180; 0 disables holds)."
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/ContextBlock" },
+          { "$ref": "#/$defs/ClaimBlock" },
+          { "$ref": "#/$defs/VoteBlock" },
+          { "$ref": "#/$defs/PoolBlock" },
+          { "$ref": "#/$defs/CollectBlock" }
+        ]
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "quorum_count": { "type": "integer", "minimum": 1 },
+        "locks_at": { "type": "string", "maxLength": 64 },
+        "locks_label": { "type": "string", "maxLength": 48 },
+        "lock_after_count": { "type": "integer", "minimum": 1 },
+        "output_artifact": {
+          "type": "string",
+          "enum": ["ics_calendar", "payment_links", "summary_list"]
+        }
+      }
+    },
+    "idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 }
+  },
+  "$defs": {
+    "BlockVisibility": {
+      "type": "string",
+      "enum": ["open", "host_hidden", "sealed_until_reveal", "aggregate_only"]
+    },
+    "RevealPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trigger": { "type": "string", "enum": ["manual", "quorum", "timestamp"] },
+        "quorum_count": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "reveal_at": { "type": "string", "maxLength": 64 },
+        "aggregation": { "type": "string", "enum": ["min", "max", "median", "none"] },
+        "min_responses": { "type": "integer", "minimum": 3, "maximum": 500 }
+      }
+    },
+    "ContextBlock": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "context" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "entries": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "required": ["label", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "value": { "type": "string", "minLength": 1, "maxLength": 400 }
+            }
+          }
+        },
+        "guardrails": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "no_thanks": { "type": "array", "items": { "type": "string", "maxLength": 120 } },
+            "dietary": { "type": "array", "items": { "type": "string", "maxLength": 120 } },
+            "budget_cap_cents": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "ClaimBlock": {
+      "type": "object",
+      "required": ["id", "type", "mode"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "claim" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "mode": { "type": "string", "enum": ["exclusive", "fractional"] },
+        "surprise_mode": { "type": "boolean" },
+        "visibility": { "$ref": "#/$defs/BlockVisibility" },
+        "reveal_policy": { "$ref": "#/$defs/RevealPolicy" },
+        "allow_proposals": { "type": "boolean" },
+        "max_proposals_per_actor": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "items": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 140 },
+              "detail": { "type": "string", "maxLength": 320 },
+              "url": { "type": "string", "maxLength": 500 },
+              "amount_cents": { "type": "integer", "minimum": 0 },
+              "max_claims": { "type": "integer", "minimum": 1 },
+              "category_tag": { "type": "string", "maxLength": 40 },
+              "accent": { "type": "string", "enum": ["sage", "rose", "sky", "buttercup"] },
+              "kind": { "type": "string", "enum": ["url", "vibe"] },
+              "quantity": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "VoteBlock": {
+      "type": "object",
+      "required": ["id", "type", "options"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "vote" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "mode": {
+          "type": "string",
+          "enum": ["tri_state", "ranked", "silent_veto"],
+          "default": "tri_state"
+        },
+        "visibility": { "$ref": "#/$defs/BlockVisibility" },
+        "reveal_policy": { "$ref": "#/$defs/RevealPolicy" },
+        "allow_proposals": { "type": "boolean" },
+        "max_proposals_per_actor": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 140 },
+              "start_iso": { "type": "string", "maxLength": 64 },
+              "end_iso": { "type": "string", "maxLength": 64 },
+              "location": { "type": "string", "maxLength": 140 },
+              "amount_cents": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "PoolBlock": {
+      "type": "object",
+      "required": ["id", "type", "mode", "payout"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "pool" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "mode": { "type": "string", "enum": ["prorated_split", "group_goal"] },
+        "currency": { "type": "string", "default": "USD" },
+        "linked_claim_block_id": { "type": "string", "maxLength": 64 },
+        "detail": { "type": "string", "maxLength": 320 },
+        "category_tag": { "type": "string", "maxLength": 40 },
+        "tax_cents": { "type": "integer", "minimum": 0 },
+        "tip_cents": { "type": "integer", "minimum": 0 },
+        "tip_percent": { "type": ["integer", "null"], "minimum": 0 },
+        "goal_cents": { "type": "integer", "minimum": 1 },
+        "payout": {
+          "type": "object",
+          "required": ["recipient_name"],
+          "additionalProperties": false,
+          "properties": {
+            "recipient_name": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "method": { "type": "string", "enum": ["venmo", "apple_cash", "zelle"], "default": "venmo" },
+            "handle": { "type": "string", "maxLength": 80, "default": "" }
+          }
+        }
+      }
+    },
+    "CollectBlock": {
+      "type": "object",
+      "required": ["id", "type", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "collect" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "visibility": { "$ref": "#/$defs/BlockVisibility" },
+        "reveal_policy": { "$ref": "#/$defs/RevealPolicy" },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "kind"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "kind": { "type": "string", "enum": ["text", "number", "headcount", "eta_iso"] },
+              "placeholder": { "type": "string", "maxLength": 120 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coordinationprotocol.org/schemas/v0.1/webhook-event.schema.json",
+  "title": "CoordinationWebhookEvent",
+  "description": "Signed best-effort push nudge sent to subscribed HTTPS endpoints. Must never carry sealed or aggregate-only values.",
+  "type": "object",
+  "required": ["event", "board_id", "title", "human_url", "json_url", "summary", "timestamp"],
+  "properties": {
+    "event": {
+      "type": "string",
+      "enum": ["quorum_reached", "all_claimed", "condition_unlocked", "proposal_created", "locked"]
+    },
+    "board_id": { "type": "string" },
+    "title": { "type": "string" },
+    "human_url": { "type": "string", "format": "uri" },
+    "json_url": { "type": "string", "format": "uri" },
+    "summary": { "type": "string" },
+    "suggested_action": { "type": ["string", "null"] },
+    "data": { "type": "object" },
+    "timestamp": { "type": "string", "format": "date-time" }
+  }
+}

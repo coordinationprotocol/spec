@@ -1,0 +1,41 @@
+{
+  "title": "Nopa Dinner · Table 14",
+  "subtitle": "Tap what you ate — shared plates split evenly, tax & 20% tip prorated.",
+  "theme": "bistro",
+  "host_name": "Rami",
+  "grouping": "household",
+  "agent_note": "Skip the Negronis if your person did not drink cocktails.",
+  "blocks": [
+    {
+      "id": "receipt",
+      "type": "claim",
+      "heading": "Line Items",
+      "mode": "fractional",
+      "items": [
+        { "id": "pork-chop", "label": "Wood-Grilled Pork Chop", "amount_cents": 4000, "quantity": 1 },
+        { "id": "flatbread", "label": "Flatbread w/ Burrata & Figs", "amount_cents": 2150, "quantity": 1 },
+        { "id": "butter-beans", "label": "Baked Butter Beans", "amount_cents": 1400, "quantity": 1 },
+        { "id": "negronis", "label": "2x House Negroni", "amount_cents": 2600, "quantity": 2 }
+      ]
+    },
+    {
+      "id": "settlement",
+      "type": "pool",
+      "heading": "Prorated Tax & Tip",
+      "mode": "prorated_split",
+      "currency": "USD",
+      "linked_claim_block_id": "receipt",
+      "tax_cents": 875,
+      "tip_cents": 2030,
+      "tip_percent": 20,
+      "payout": {
+        "recipient_name": "Rami",
+        "method": "venmo",
+        "handle": "rami-bistro"
+      }
+    }
+  ],
+  "resolution": {
+    "output_artifact": "payment_links"
+  }
+}

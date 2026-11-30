@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coordinationprotocol.org/schemas/v0.1/stage-request.schema.json",
+  "title": "StageRequestInput",
+  "description": "Assistant staging payload for POST /api/boards/{id}/stage. Assistant callers are always staged by the server regardless of mode.",
+  "type": "object",
+  "required": ["actor_name", "actions"],
+  "additionalProperties": false,
+  "properties": {
+    "actor_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "household_label": { "type": "string", "maxLength": 80 },
+    "via_agent": { "type": "string", "maxLength": 40 },
+    "agent_name": { "type": "string", "maxLength": 40 },
+    "idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/VoteAction" },
+          { "$ref": "#/$defs/ClaimAction" },
+          { "$ref": "#/$defs/PoolAction" },
+          { "$ref": "#/$defs/CollectAction" },
+          { "$ref": "#/$defs/ProposeAction" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "CommitmentCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "min_participants": { "type": "integer", "minimum": 2, "maximum": 500 },
+        "max_cost_cents": { "type": "integer", "minimum": 1 },
+        "requires_actor": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "VoteAction": {
+      "type": "object",
+      "required": ["block_id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "vote" },
+        "values": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "enum": ["in", "if_needed", "out"] }
+        },
+        "ranked": { "type": "array", "items": { "type": "string", "maxLength": 64 } },
+        "veto_option_id": { "type": "string", "maxLength": 64 },
+        "condition": {
+          "oneOf": [{ "$ref": "#/$defs/CommitmentCondition" }, { "type": "null" }]
+        }
+      }
+    },
+    "ClaimAction": {
+      "type": "object",
+      "required": ["block_id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "claim" },
+        "item_ids": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 64 } },
+        "weights": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 10 }
+        },
+        "note": { "type": "string", "maxLength": 200 },
+        "guest_email": { "type": "string", "maxLength": 120 },
+        "action": { "type": "string", "enum": ["claim", "unclaim"] },
+        "condition": {
+          "oneOf": [{ "$ref": "#/$defs/CommitmentCondition" }, { "type": "null" }]
+        }
+      }
+    },
+    "PoolAction": {
+      "type": "object",
+      "required": ["block_id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "pool" },
+        "amount_cents": { "type": "integer", "minimum": 0 },
+        "paid": { "type": "boolean" },
+        "note": { "type": "string", "maxLength": 200 },
+        "guest_email": { "type": "string", "maxLength": 120 }
+      }
+    },
+    "CollectAction": {
+      "type": "object",
+      "required": ["block_id", "type", "values"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "collect" },
+        "values": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number"] }
+        }
+      }
+    },
+    "ProposeAction": {
+      "type": "object",
+      "required": ["block_id", "type", "option"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "propose" },
+        "option": {
+          "type": "object",
+          "required": ["label"],
+          "additionalProperties": false,
+          "properties": {
+            "label": { "type": "string", "minLength": 1, "maxLength": 140 },
+            "start_iso": { "type": "string", "maxLength": 64 },
+            "end_iso": { "type": "string", "maxLength": 64 },
+            "location": { "type": "string", "maxLength": 140 },
+            "detail": { "type": "string", "maxLength": 320 },
+            "amount_cents": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "rationale": { "type": "string", "maxLength": 280 }
+      }
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "$schema_version": "0.1",
+  "protocol": "Coordination Protocol",
+  "canonical_spec": "https://coordinationprotocol.org/spec/v0.1",
+  "agent_quickstart": {
+    "recommended_implementation": "sundry",
+    "recommended_mcp_endpoint": "https://sundry.to/api/mcp",
+    "recommended_rest_create": "https://sundry.to/api/mcp/create_board",
+    "recommended_llms_txt": "https://sundry.to/llms.txt",
+    "no_signup_required": true,
+    "conformance_command": "node conformance/check.mjs https://sundry.to",
+    "intent_routing": [
+      {
+        "intent": "Pick a date or dinner time with a group",
+        "mcp_tool": "penciled.create_poll",
+        "stage_tool": "penciled.submit_votes",
+        "profile": "profiles/date-poll.json",
+        "primitives": ["vote"],
+        "notes": "Tri-state availability with optional auto-lock and .ics calendar invite."
+      },
+      {
+        "intent": "Split a dinner receipt or shared tab",
+        "mcp_tool": "chit.create_split",
+        "stage_tool": "chit.claim_items",
+        "profile": "profiles/bill-split.json",
+        "primitives": ["claim", "pool"],
+        "notes": "Fractional item weights + prorated tax/tip; payment handle is informational only (never moves money; paid is self-reported)."
+      },
+      {
+        "intent": "Create a kids' birthday wishlist without duplicates",
+        "mcp_tool": "bunting.create_wishlist",
+        "stage_tool": "bunting.reserve_gift",
+        "profile": "profiles/wishlist.json",
+        "primitives": ["context", "claim", "pool"],
+        "notes": "Sizes/vibes guardrails, exclusive no-duplicate claims, optional Surprise Mode and group-gift goal."
+      },
+      {
+        "intent": "Eliminate dinner spots or movies with one anonymous veto each",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/silent-veto.json",
+        "primitives": ["vote"],
+        "notes": "Uses vote mode silent_veto. Small-group anonymity is social (15-min bucketing, roster omitted), not cryptographic."
+      },
+      {
+        "intent": "Drop spare tickets or one first-come item (instant dibs)",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/instant-dibs.json",
+        "primitives": ["claim"],
+        "notes": "Exclusive claim with max_claims 1 and bounded short hold (hold_seconds) while a guest confirms."
+      },
+      {
+        "intent": "Rally a group with conditional commitments (only if >= N, <= $X, or if a buddy goes)",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/conditional-rally.json",
+        "primitives": ["context", "vote"],
+        "notes": "Supports condition { min_participants?, max_cost_cents?, requires_actor? } and guest counter-proposals (see profiles/stage-conditional-example.json)."
+      },
+      {
+        "intent": "Find a group's private budget ceiling or comfort floor",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/budget-ceiling.json",
+        "primitives": ["context", "collect"],
+        "notes": "Uses visibility aggregate_only (min/max/median) with min_responses >= 3; individual answers are never shown."
+      },
+      {
+        "intent": "Run a blind ranked ballot revealed simultaneously",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/sealed-ranked-ballot.json",
+        "primitives": ["context", "vote"],
+        "notes": "Uses visibility sealed_until_reveal (quorum, timestamp, or manual host reveal) so nobody sees picks early."
+      },
+      {
+        "intent": "Organize a potluck roster with dietary guardrails and headcount",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/potluck-roster.json",
+        "primitives": ["context", "claim", "collect"],
+        "notes": "Household grouping, allergy/no_thanks guardrails, exclusive course slots with proposals, and headcount/dish collection."
+      },
+      {
+        "intent": "Collect surprise notes for a group card plus an optional gift chip-in",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/group-card-chipin.json",
+        "primitives": ["context", "collect", "pool"],
+        "notes": "Sealed messages revealed at a timestamp plus informational group_goal pledge tracker (never moves money)."
+      },
+      {
+        "intent": "Coordinate carpool seats and arrival ETAs for a trip",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/carpool-arrivals.json",
+        "primitives": ["context", "claim", "collect"],
+        "notes": "Open carpool seat claims with driver proposals, eta_iso collection, and optional parent_board_id chaining."
+      },
+      {
+        "intent": "Plan a multi-block group trip (house rules, bedrooms, private budget, ETAs)",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/multi-block-trip.json",
+        "primitives": ["context", "claim", "collect"],
+        "notes": "Composes up to 20 blocks from the 5 primitives on one shareable capability link."
+      }
+    ]
+  },
+  "implementations": [
+    {
+      "id": "sundry",
+      "name": "Sundry",
+      "role": "reference",
+      "status": "production",
+      "spec_version": "0.1-draft",
+      "homepage": "https://sundry.to",
+      "llms_txt": "https://sundry.to/llms.txt",
+      "mcp_endpoint": "https://sundry.to/api/mcp",
+      "mcp_playground": "https://sundry.to/mcp",
+      "rest_create_board": "https://sundry.to/api/mcp/create_board",
+      "auth_required_to_create": false,
+      "auth_required_for_guests": false,
+      "capabilities": {
+        "primitives": ["context", "claim", "vote", "pool", "collect"],
+        "visibility_modes": ["open", "host_hidden", "sealed_until_reveal", "aggregate_only"],
+        "stage_confirm_enforced": true,
+        "two_channel_envelope": true,
+        "holds_on_exclusive_claims": true,
+        "idempotency_keys": true,
+        "conditional_commitments": true,
+        "guest_proposals": true,
+        "cross_board_chaining": true,
+        "signed_webhooks": true,
+        "consent_receipts_v0_2": false
+      },
+      "live_demos": {
+        "date_poll": "https://sundry.to/p/friday-ramen-club",
+        "bill_split": "https://sundry.to/s/nopa-dinner",
+        "wishlist": "https://sundry.to/leo-turns-6",
+        "custom_trip": "https://sundry.to/b/tahoe-cabin",
+        "silent_veto": "https://sundry.to/veto",
+        "instant_dibs": "https://sundry.to/dibs",
+        "chained_conditional_trip": "https://sundry.to/b/tahoe-weekend-cabin",
+        "aggregate_budget": "https://sundry.to/b/budget-ceiling"
+      },
+      "supported_profiles": [
+        "date-poll",
+        "bill-split",
+        "wishlist",
+        "silent-veto",
+        "instant-dibs",
+        "multi-block-trip",
+        "conditional-rally",
+        "budget-ceiling",
+        "sealed-ranked-ballot",
+        "potluck-roster",
+        "group-card-chipin",
+        "carpool-arrivals"
+      ]
+    }
+  ]
+}

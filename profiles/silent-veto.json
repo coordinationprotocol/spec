@@ -1,0 +1,22 @@
+{
+  "title": "Friday Dinner · Silent Veto",
+  "subtitle": "Everyone gets 1 anonymous veto — last spot standing wins.",
+  "theme": "planner",
+  "host_name": "Maya",
+  "blocks": [
+    {
+      "id": "spots",
+      "type": "vote",
+      "heading": "6 Dinner Spots (1 Anonymous Veto Each)",
+      "mode": "silent_veto",
+      "options": [
+        { "id": "nopa", "label": "Nopa", "location": "Divisadero" },
+        { "id": "foreign-cinema", "label": "Foreign Cinema", "location": "Mission" },
+        { "id": "zuni", "label": "Zuni Cafe", "location": "Market St" },
+        { "id": "delfina", "label": "Delfina", "location": "18th St" },
+        { "id": "burma", "label": "Burma Superstar", "location": "Clement St" },
+        { "id": "state-bird", "label": "State Bird Provisions", "location": "Fillmore" }
+      ]
+    }
+  ]
+}

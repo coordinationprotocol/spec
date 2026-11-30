@@ -1,0 +1,24 @@
+{
+  "title": "Spare Tickets Drop",
+  "subtitle": "First tap locks both tickets — zero group-text clutter.",
+  "theme": "minimal",
+  "host_name": "Rami",
+  "hold_seconds": 180,
+  "blocks": [
+    {
+      "id": "drop",
+      "type": "claim",
+      "heading": "Instant Dibs · First Tap Locks It",
+      "mode": "exclusive",
+      "items": [
+        {
+          "id": "concert-tix",
+          "label": "2 spare tickets for Khruangbin tonight — $60 each",
+          "detail": "Floor GA · Doors at 7:00 PM",
+          "amount_cents": 12000,
+          "max_claims": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "title": "Weekend Cabin · Comfort Budget",
+  "subtitle": "Drop your comfortable max privately. Individual numbers are never shown — only the group floor appears once at least 3 people answer.",
+  "theme": "minimal",
+  "host_name": "Maya",
+  "blocks": [
+    {
+      "id": "scope",
+      "type": "context",
+      "heading": "What this covers",
+      "entries": [
+        { "label": "Includes", "value": "3 nights lodging per person (Fri–Mon)" },
+        { "label": "Separate", "value": "Groceries, gas, and lift tickets" }
+      ]
+    },
+    {
+      "id": "comfort-range",
+      "type": "collect",
+      "heading": "Private Budget Ceiling",
+      "visibility": "aggregate_only",
+      "reveal_policy": {
+        "aggregation": "min",
+        "min_responses": 3
+      },
+      "fields": [
+        {
+          "id": "max_usd",
+          "label": "Comfortable max per person ($)",
+          "kind": "number",
+          "placeholder": "350"
+        }
+      ]
+    }
+  ],
+  "resolution": {
+    "output_artifact": "summary_list"
+  }
+}

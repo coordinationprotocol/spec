@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "sundry": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://sundry.to/api/mcp"
+      ]
+    }
+  }
+}

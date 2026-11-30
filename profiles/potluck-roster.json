@@ -1,0 +1,50 @@
+{
+  "title": "Sunday Backyard Potluck",
+  "subtitle": "Claim a course slot — zero triple-hummus, allergies pinned up top.",
+  "theme": "storybook",
+  "host_name": "Maya & Devon",
+  "grouping": "household",
+  "hold_seconds": 180,
+  "blocks": [
+    {
+      "id": "kitchen-notes",
+      "type": "context",
+      "heading": "Kitchen & dietary guardrails",
+      "entries": [
+        { "label": "Arrival", "value": "Sunday 4:00 PM · side gate unlocked" },
+        { "label": "Oven", "value": "Keeping oven warm at 250F for dishes that need reheating" }
+      ],
+      "guardrails": {
+        "dietary": ["No tree nuts", "Two vegetarians"],
+        "no_thanks": ["Paper plates", "Store-bought ice", "Plastic cups"]
+      }
+    },
+    {
+      "id": "courses",
+      "type": "claim",
+      "heading": "Course Signups",
+      "mode": "exclusive",
+      "visibility": "open",
+      "allow_proposals": true,
+      "max_proposals_per_actor": 2,
+      "items": [
+        { "id": "mains", "label": "Main Dish", "detail": "Feeds 6–8", "max_claims": 2, "category_tag": "Main" },
+        { "id": "salads", "label": "Salad or Veg Side", "detail": "Nut-free please", "max_claims": 2, "category_tag": "Side" },
+        { "id": "drinks", "label": "Drinks (wine, beer, or NA)", "max_claims": 3, "category_tag": "Drinks" },
+        { "id": "dessert", "label": "Dessert", "detail": "We already have vanilla ice cream", "max_claims": 2, "category_tag": "Dessert" }
+      ]
+    },
+    {
+      "id": "rsvp",
+      "type": "collect",
+      "heading": "Headcount & Dish Note",
+      "fields": [
+        { "id": "headcount", "label": "People in your household", "kind": "headcount", "placeholder": "2" },
+        { "id": "dish_note", "label": "Exact dish you're bringing", "kind": "text", "placeholder": "Citrus & fennel salad" }
+      ]
+    }
+  ],
+  "resolution": {
+    "output_artifact": "summary_list"
+  }
+}

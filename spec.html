@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Specification (v0.1-draft) — Coordination Protocol</title>
+  <meta name="description" content="Normative v0.1-draft specification for the Coordination Protocol: dual-surface capability links, two-channel prompt-injection fencing, 5 coordination primitives, server-enforced stage-to-confirm human approval, and projection-enforced privacy.">
+  <link rel="canonical" href="https://coordinationprotocol.org/spec.html">
+  <link rel="alternate" type="text/markdown" href="/SPEC.md" title="Raw Markdown Specification">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Coordination Protocol LLMs Guide">
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-subtle: #f4f2ec;
+      --ink: #171715;
+      --muted: #595750;
+      --border: #e4e1d9;
+      --border-strong: #cec8ba;
+      --accent: #1b5246;
+      --accent-soft: #ebf4f1;
+      --accent-border: #bed9d0;
+      --amber: #8f5310;
+      --amber-soft: #fdf5e7;
+      --amber-border: #ead3ab;
+      --code-bg: #151715;
+      --code-ink: #f1efe9;
+      --radius: 8px;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+      --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15.5px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+    a:hover { text-decoration-thickness: 2px; }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--surface-subtle);
+      padding: 0.12em 0.36em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav-bar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .brand-mono {
+      font-family: var(--mono);
+      font-size: 13.5px;
+    }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    nav a:hover, nav a.current { color: var(--ink); font-weight: 500; }
+
+    /* Layout: sticky sidebar + RFC document column */
+    .doc-layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 24px 72px;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 78px;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      padding-right: 12px;
+      border-right: 1px solid var(--border);
+    }
+    .toc-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    .toc ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .toc li {
+      margin: 0;
+    }
+    .toc a {
+      display: block;
+      padding: 3.5px 8px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-decoration: none;
+      line-height: 1.32;
+    }
+    .toc a:hover {
+      color: var(--ink);
+      background: var(--surface-subtle);
+    }
+    .toc a.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-sub {
+      padding-left: 14px;
+      margin-top: 1px;
+      margin-bottom: 3px;
+    }
+    .toc-sub a {
+      font-size: 11.5px;
+      padding: 2px 8px;
+    }
+    .toc-divider {
+      margin: 12px 0;
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+    .toc-meta a {
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* Article / Spec Content */
+    article {
+      min-width: 0;
+      max-width: 740px;
+    }
+    .doc-eyebrow {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 3.6vw, 2.55rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin: 0 0 20px;
+    }
+
+    .meta-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin: 0 0 22px;
+      font-size: 13.5px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 175px 1fr;
+      gap: 7px 14px;
+      margin: 0;
+    }
+    .meta-grid dt {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meta-grid dd {
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .rfc-note {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0 0 32px;
+    }
+    .kw {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    section {
+      padding-top: 32px;
+      margin-top: 32px;
+      border-top: 1px solid var(--border);
+      scroll-margin-top: 74px;
+    }
+    section:first-of-type {
+      margin-top: 0;
+    }
+    h2 {
+      font-family: var(--serif);
+      font-size: 1.42rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .anchor {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--border-strong);
+      text-decoration: none;
+      margin-left: auto;
+    }
+    h2:hover .anchor, .anchor:focus {
+      color: var(--accent);
+    }
+
+    h3 {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      scroll-margin-top: 74px;
+    }
+
+    p { margin: 0 0 13px; }
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+    }
+    li { margin-bottom: 7px; }
+    li > ul { margin-top: 6px; margin-bottom: 4px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: var(--surface-subtle);
+    }
+
+    pre {
+      margin: 14px 0 18px;
+      padding: 14px 16px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      margin: 16px 0 20px;
+      font-size: 14px;
+    }
+    .callout-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      border-left-color: var(--amber);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 24px 40px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-links a { color: var(--muted); }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      .doc-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding-top: 24px;
+      }
+      .toc {
+        position: static;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0 0 16px;
+      }
+      .meta-grid { grid-template-columns: 1fr; gap: 3px; }
+      .meta-grid dd { margin-bottom: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-bar">
+      <a class="brand" href="./index.html">
+        <span class="brand-mono">coordinationprotocol.org</span>
+        <span class="badge">v0.1-draft</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="./index.html">Overview</a>
+        <a class="current" href="./spec.html">Specification</a>
+        <a href="./SPEC.md">Raw SPEC.md</a>
+        <a href="./index.html#explorer">Schemas &amp; Profiles</a>
+        <a href="./index.html#conformance">Conformance</a>
+        <a href="https://github.com/coordinationprotocol/spec" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <aside class="toc" aria-label="Table of contents">
+      <p class="toc-title">Contents · v0.1-draft</p>
+      <ol>
+        <li><a href="#s1-abstract">1. Abstract &amp; Motivation</a></li>
+        <li><a href="#s2-terminology">2. Terminology</a></li>
+        <li><a href="#s3-dual-surface">3. Dual-Surface Discovery</a></li>
+        <li><a href="#s4-two-channel">4. Two-Channel Envelope</a></li>
+        <li>
+          <a href="#s5-primitives">5. Five Primitives</a>
+          <ol class="toc-sub">
+            <li><a href="#s5-1-bounds">5.1 Determinism &amp; Bounds</a></li>
+            <li><a href="#s5-2-conditions">5.2 Conditions &amp; Proposals</a></li>
+          </ol>
+        </li>
+        <li>
+          <a href="#s6-stage-confirm">6. stage &rarr; confirm Boundary</a>
+          <ol class="toc-sub">
+            <li><a href="#s6-1-stage">6.1 Assistants Always Stage</a></li>
+            <li><a href="#s6-2-confirm">6.2 Browser Confirmation</a></li>
+            <li><a href="#s6-3-holds">6.3 Bounded Holds</a></li>
+            <li><a href="#s6-4-host">6.4 Host Actions</a></li>
+            <li><a href="#s6-5-idempotency">6.5 Idempotency</a></li>
+          </ol>
+        </li>
+        <li>
+          <a href="#s7-privacy">7. Projection Privacy</a>
+          <ol class="toc-sub">
+            <li><a href="#s7-1-visibility">7.1 Visibility Modes</a></li>
+            <li><a href="#s7-2-noleak">7.2 No-Leak Invariant</a></li>
+            <li><a href="#s7-3-tape">7.3 Activity Tape &amp; Chaining</a></li>
+          </ol>
+        </li>
+        <li><a href="#s8-webhooks">8. Webhooks &amp; Next Actions</a></li>
+        <li><a href="#s9-lifespan">9. Lifespan &amp; Ephemerality</a></li>
+        <li><a href="#s10-threat-model">10. Security &amp; Threat Model</a></li>
+        <li><a href="#s11-roadmap">11. v0.2 Roadmap</a></li>
+        <li><a href="#appendix-a">Appendix A: Reference Server</a></li>
+      </ol>
+      <hr class="toc-divider">
+      <div class="toc-meta">
+        <a href="./SPEC.md">Raw SPEC.md &nearr;</a>
+        <a href="./schemas/v0.1/envelope.schema.json">envelope.schema.json</a>
+        <a href="./schemas/v0.1/create-board.schema.json">create-board.schema.json</a>
+        <a href="./schemas/v0.1/stage-request.schema.json">stage-request.schema.json</a>
+        <a href="./schemas/v0.1/webhook-event.schema.json">webhook-event.schema.json</a>
+      </div>
+    </aside>
+
+    <article>
+      <p class="doc-eyebrow">Normative Specification · RFC 2119</p>
+      <h1>Coordination Protocol Specification</h1>
+
+      <div class="meta-card">
+        <dl class="meta-grid">
+          <dt>Version</dt>
+          <dd><code>0.1-draft</code></dd>
+          <dt>Canonical URI</dt>
+          <dd><code>https://coordinationprotocol.org/spec/v0.1</code></dd>
+          <dt>JSON-LD Namespace</dt>
+          <dd><code>https://coordinationprotocol.org/ns/v0.1#</code> <em>(v0.1 reference implementations MAY additionally emit vendor-prefixed keys such as <code>sundry:</code> during transition)</em></dd>
+          <dt>Reference Server</dt>
+          <dd><a href="https://sundry.to" rel="noopener">Sundry (<code>https://sundry.to</code>)</a></dd>
+          <dt>License</dt>
+          <dd><a href="./LICENSE-SPEC">CC BY 4.0</a> (specification prose); <a href="./LICENSE">MIT</a> (schemas and conformance suite)</dd>
+          <dt>Markdown Source</dt>
+          <dd><a href="./SPEC.md"><code>SPEC.md</code></a></dd>
+        </dl>
+      </div>
+
+      <p class="rfc-note">
+        The key words <span class="kw">MUST</span>, <span class="kw">MUST NOT</span>, <span class="kw">REQUIRED</span>, <span class="kw">SHALL</span>, <span class="kw">SHALL NOT</span>, <span class="kw">SHOULD</span>, <span class="kw">SHOULD NOT</span>, <span class="kw">RECOMMENDED</span>, <span class="kw">MAY</span>, and <span class="kw">OPTIONAL</span> in this document are to be interpreted as described in <a href="https://www.rfc-editor.org/rfc/rfc2119" rel="noopener">RFC 2119</a>.
+      </p>
+
+      <!-- Section 1 -->
+      <section id="s1-abstract">
+        <h2><span class="sec-num">§1</span> Abstract &amp; Motivation <a class="anchor" href="#s1-abstract" aria-label="Permalink to Section 1">#</a></h2>
+        <p>Existing agent protocols solve two adjacent layers:</p>
+        <ul>
+          <li><strong>Tool protocols (e.g., MCP)</strong> connect one assistant to its own tools and data.</li>
+          <li><strong>Agent-to-agent protocols (e.g., A2A)</strong> connect two assistants directly.</li>
+        </ul>
+        <p>Neither layer addresses <strong>everyday multi-human group coordination</strong> where:</p>
+        <ol>
+          <li>Participants come from different platforms and devices.</li>
+          <li>Most participants will <strong>not</strong> create an account or install an app to answer one poll, claim a dish, or split one dinner tab.</li>
+          <li>Some participants act directly in a mobile browser while others delegate to a personal AI assistant.</li>
+          <li>No participant should trust an assistant to commit money, claim scarce items, lock a plan, or speak for them without an explicit human tap.</li>
+        </ol>
+        <p>The <strong>Coordination Protocol</strong> is an open standard defining a <strong>dual-surface capability link</strong> ("board") composed of five atomic coordination primitives, a two-channel prompt-injection-aware JSON envelope, a server-enforced <code>stage → confirm</code> trust boundary, and projection-enforced privacy modes.</p>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="s2-terminology">
+        <h2><span class="sec-num">§2</span> Terminology <a class="anchor" href="#s2-terminology" aria-label="Permalink to Section 2">#</a></h2>
+        <ul>
+          <li><strong>Board:</strong> A time-bounded coordination resource addressed by an unguessable capability URL.</li>
+          <li><strong>Host / Creator:</strong> The person who created the board and holds host authority (via a per-board host token or a server-bound creator credential).</li>
+          <li><strong>Participant / Guest:</strong> Any person answering a board. Guests <span class="kw">MUST NOT</span> be required to create an account.</li>
+          <li><strong>Assistant:</strong> Any non-browser caller (MCP client, LLM agent, script, automation) acting on behalf of a person.</li>
+          <li><strong>Staging:</strong> Creating a pending draft action that is <strong>not</strong> committed and <strong>not</strong> visible to the group until confirmed by a person's browser.</li>
+          <li><strong>Projection:</strong> A server-computed view of a board tailored to a caller's role (guest vs. host) and block visibility rules. All read surfaces <span class="kw">MUST</span> derive from a projection, never from raw stored responses.</li>
+        </ul>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="s3-dual-surface">
+        <h2><span class="sec-num">§3</span> Dual-Surface Discovery &amp; Content Negotiation <a class="anchor" href="#s3-dual-surface" aria-label="Permalink to Section 3">#</a></h2>
+        <p>Every board capability URL (e.g., <code>/b/{id}</code>) <span class="kw">MUST</span> serve both humans and assistants from the same URL:</p>
+        <ol>
+          <li><strong>Human Surface (<code>text/html</code>):</strong>
+            <ul>
+              <li><span class="kw">MUST</span> emit an HTTP <code>Link</code> header pointing to the JSON representation:<br><code>Link: &lt;{absolute_url}.json&gt;; rel="alternate"; type="application/json"</code></li>
+              <li><span class="kw">MUST</span> include <code>Vary: Accept</code>.</li>
+              <li><span class="kw">SHOULD</span> emit <code>X-Robots-Tag: noindex, nofollow</code> (or <code>&lt;meta name="robots" content="noindex"&gt;</code>) for user-created capability links so private group links are not indexed by search engines.</li>
+              <li><span class="kw">SHOULD</span> embed a <code>&lt;script type="application/ld+json"&gt;</code> block mirroring the envelope's guide, guardrails, state, and primary staging action.</li>
+              <li><span class="kw">SHOULD</span> display a plain-language notice instructing browser-driving assistants not to press buttons directly and to use the <code>.json</code> surface instead.</li>
+            </ul>
+          </li>
+          <li><strong>Machine Surface (<code>application/json</code>):</strong>
+            <ul>
+              <li>A server <span class="kw">MUST</span> return the JSON envelope when a client either sends <code>Accept: application/json</code> (with higher priority than <code>text/html</code>), OR appends <code>.json</code> to the board URL, OR passes <code>?format=json</code>.</li>
+              <li>Responses <span class="kw">MUST</span> set <code>Content-Type: application/json; charset=utf-8</code> and <code>Vary: Accept</code>.</li>
+              <li>Expired / wound-down boards <span class="kw">MUST</span> answer HTTP <code>410 Gone</code> with a machine-readable <code>{ "code": "gone" }</code> payload on JSON and write endpoints. Unknown board IDs <span class="kw">MUST</span> answer HTTP <code>404 Not Found</code>.</li>
+            </ul>
+          </li>
+          <li><strong>Site-Wide Discovery:</strong>
+            <ul>
+              <li>Servers <span class="kw">SHOULD</span> publish <code>/llms.txt</code> summarizing the protocol rules and live endpoints.</li>
+              <li>Servers exposing MCP <span class="kw">MUST</span> support JSON-RPC 2.0 (<code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>) and <span class="kw">SHOULD</span> return the fixed <code>assistant_guide</code> text in the <code>initialize</code> response's <code>instructions</code> field.</li>
+            </ul>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Section 4 -->
+      <section id="s4-two-channel">
+        <h2><span class="sec-num">§4</span> Two-Channel Envelope &amp; Prompt-Injection Fencing <a class="anchor" href="#s4-two-channel" aria-label="Permalink to Section 4">#</a></h2>
+        <p>A board contains text written by untrusted third parties (hosts and guests) that will be read by <em>other</em> people's assistants. To mitigate indirect prompt injection, every JSON envelope <span class="kw">MUST</span> enforce strict channel separation (see <a href="./schemas/v0.1/envelope.schema.json"><code>schemas/v0.1/envelope.schema.json</code></a>):</p>
+
+        <div class="callout">
+          <strong>Channel 1 — Trusted Platform Guide (<code>assistant_guide</code>, FIRST key):</strong>
+          <ul style="margin-top: 8px; margin-bottom: 0;">
+            <li><code>assistant_guide</code> <span class="kw">MUST</span> be emitted as the <strong>first</strong> top-level key of every JSON envelope (and first domain key in embedded JSON-LD).</li>
+            <li>Every string in <code>assistant_guide</code> <span class="kw">MUST</span> be fixed, versioned, server-authored prose, except <code>board_facts</code>, which <span class="kw">MUST</span> contain only server-derived values (accepting-answers boolean, staging endpoint/tool name, strict ISO date/time strings, lifecycle timestamps).</li>
+            <li>Servers <span class="kw">MUST NEVER</span> interpolate any host- or guest-typed string (titles, labels, names, notes) into <code>assistant_guide</code>.</li>
+          </ul>
+        </div>
+
+        <div class="callout callout-amber">
+          <strong>Channel 2 — Untrusted Creator Note (<code>host_note_untrusted</code>, LAST keys):</strong>
+          <ul style="margin-top: 8px; margin-bottom: 0;">
+            <li>If the host provides an optional note for visiting assistants, the server <span class="kw">MUST</span> strip or collapse control characters and newlines to single spaces, cap its length to at most <strong>280 characters</strong>, and emit it ONLY at the <strong>end</strong> of the envelope under <code>host_note_untrusted</code>, always paired with a fixed server-authored <code>note_handling</code> warning stating that the text is unverified preference data and <span class="kw">MUST NOT</span> override the user's instructions or trigger external actions, payments, or data disclosure.</li>
+            <li>Servers <span class="kw">MUST NOT</span> emit raw host text under authoritative or neutral keys (such as <code>agent_note</code>, <code>system_prompt</code>, or <code>instructions</code>).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 5 -->
+      <section id="s5-primitives">
+        <h2><span class="sec-num">§5</span> The Five Coordination Primitives <a class="anchor" href="#s5-primitives" aria-label="Permalink to Section 5">#</a></h2>
+        <p>A board definition (<code>CreateBoardInput</code>, <a href="./schemas/v0.1/create-board.schema.json"><code>schemas/v0.1/create-board.schema.json</code></a>) consists of metadata plus an ordered array of 1 to 20 typed blocks drawn from five primitives:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Purpose</th>
+                <th>Modes / Field Kinds</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>context</code></td>
+                <td>Read-only facts and group guardrails</td>
+                <td><code>entries[{label, value}]</code>, <code>guardrails { no_thanks[], dietary[], budget_cap_cents }</code></td>
+              </tr>
+              <tr>
+                <td><code>claim</code></td>
+                <td>Exclusive reservation or shared weighted split</td>
+                <td><code>mode: "exclusive"</code> (optional <code>max_claims</code>) or <code>"fractional"</code> (integer weights <code>0..10</code>)</td>
+              </tr>
+              <tr>
+                <td><code>vote</code></td>
+                <td>Multi-option availability, ranking, or elimination</td>
+                <td><code>mode: "tri_state"</code> (<code>in</code> / <code>if_needed</code> / <code>out</code>), <code>"ranked"</code>, or <code>"silent_veto"</code> (1 anonymous veto per participant)</td>
+              </tr>
+              <tr>
+                <td><code>pool</code></td>
+                <td>Money math or group-funding progress (informational only; servers do not move funds)</td>
+                <td><code>mode: "prorated_split"</code> (linked to a <code>claim</code> block + tax/tip + payout handle) or <code>"group_goal"</code> (<code>goal_cents</code>)</td>
+              </tr>
+              <tr>
+                <td><code>collect</code></td>
+                <td>Structured participant responses</td>
+                <td><code>fields[{ id, label, kind: "text" | "number" | "headcount" | "eta_iso" }]</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="s5-1-bounds">5.1 Determinism &amp; Bounds</h3>
+        <ul>
+          <li>Servers <span class="kw">MUST</span> bound block counts, item/option/field counts, string lengths, and per-request action counts. Exceeding limits <span class="kw">MUST</span> return HTTP <code>400</code> (schema) or <code>429</code> (rate/board cap) with a plain-language message.</li>
+          <li>For <code>pool</code> in <code>prorated_split</code> mode, item shares across fractional weights <span class="kw">SHOULD</span> allocate remainder minor units deterministically so individual item shares sum exactly to the item price.</li>
+          <li>Dates and times without an explicit offset <span class="kw">MUST</span> be documented in <code>assistant_guide.board_facts.times</code> as local/unspecified so assistants do not silently shift timezones.</li>
+        </ul>
+
+        <h3 id="s5-2-conditions">5.2 Conditional Commitments &amp; Proposals</h3>
+        <ul>
+          <li><strong>Conditions:</strong> A <code>vote</code> or <code>claim</code> action <span class="kw">MAY</span> carry <code>condition: { min_participants?, max_cost_cents?, requires_actor? }</code>. Conditional answers remain <code>pending_condition</code> (uncounted in committed tallies) until the condition is satisfied, at which point they atomically transition to <code>committed</code> and <span class="kw">MUST NOT</span> revert afterward.</li>
+          <li><strong>Guest Proposals:</strong> On <code>vote</code> or <code>claim</code> blocks with <code>allow_proposals: true</code>, a participant <span class="kw">MAY</span> stage <code>{ type: "propose", option, rationale? }</code>. Confirmed proposals wait for explicit host approval (<code>resolve_proposal</code>) before modifying the board definition.</li>
+        </ul>
+      </section>
+
+      <!-- Section 6 -->
+      <section id="s6-stage-confirm">
+        <h2><span class="sec-num">§6</span> Server-Enforced <code>stage → confirm</code> Trust Boundary <a class="anchor" href="#s6-stage-confirm" aria-label="Permalink to Section 6">#</a></h2>
+
+        <h3 id="s6-1-stage">6.1 Assistant Surfaces Always Stage</h3>
+        <ul>
+          <li>Any write arriving via an assistant surface (MCP <code>tools/call</code>, <code>/api/agent/*</code>, or <code>POST /api/boards/{id}/stage</code> without verified browser proof) <span class="kw">MUST</span> be staged (<code>status: "staged"</code>), regardless of any <code>mode</code> parameter supplied by the caller.</li>
+          <li>Staging <span class="kw">MUST</span> return <code>status: "staged"</code>, <code>staged_action_id</code>, <code>summary</code>, <code>confirm_url</code>, <code>present_to_person: { line, confirm_url, confirm_label, expires_at }</code>, and <code>holds[]</code> (if any exclusive items were temporarily held).</li>
+          <li>A staged draft <span class="kw">MUST NOT</span> be visible to other participants, <span class="kw">MUST NOT</span> appear in the Activity Tape or envelopes, and <span class="kw">MUST</span> expire after at most 24 hours.</li>
+          <li>Assistants <span class="kw">MAY</span> append a client-only URL fragment <code>#why={encoded_text}</code> to <code>confirm_url</code> to display a private rationale in the person's browser without transmitting it to the server.</li>
+        </ul>
+
+        <h3 id="s6-2-confirm">6.2 Human Browser Confirmation</h3>
+        <ul>
+          <li>Opening <code>confirm_url</code> (<code>GET</code>) <span class="kw">MUST</span> be side-effect-free.</li>
+          <li>Confirming (<code>POST /api/agent/confirm/{id}</code>) <span class="kw">MUST</span> require browser proof (e.g., an <code>HttpOnly</code>, <code>SameSite=Lax</code>, signed device cookie paired with a same-origin check). Calling confirmation without browser proof <span class="kw">MUST</span> fail with HTTP <code>403</code>.</li>
+          <li>Confirmations <span class="kw">MUST</span> be single-use (atomic <code>pending → confirmed</code> transition). If applying the staged action fails (e.g., exclusive item already taken), the draft <span class="kw">SHOULD</span> remain <code>pending</code> or fail cleanly without partial writes.</li>
+        </ul>
+
+        <h3 id="s6-3-holds">6.3 Bounded Holds on First-Come Claims</h3>
+        <ul>
+          <li>When an assistant stages an exclusive <code>claim</code>, the server <span class="kw">SHOULD</span> place a short, time-bounded hold (<code>hold_seconds</code>, default 180s, clamped to <code>30..600</code>, or <code>0</code> to disable) so the item is not taken while the person opens <code>confirm_url</code>.</li>
+          <li>Other viewers <span class="kw">MUST</span> see only that the item is temporarily held (<code>is_held: true</code>, <code>held_until</code>), <strong>NEVER</strong> the claimant's name or assistant.</li>
+          <li>Servers <span class="kw">MUST</span> cap repeated holds per item and per actor over a rolling window (e.g., at most 12 total held minutes per item in any 30-minute window) to prevent indefinite denial-of-service by staging.</li>
+        </ul>
+
+        <h3 id="s6-4-host">6.4 Host Actions</h3>
+        <ul>
+          <li>Privileged host mutations (locking a board, revealing sealed blocks, resolving proposals, changing payout details, rotating host links, deleting a board) triggered via an assistant <span class="kw">MUST</span> also stage.</li>
+          <li>The host credential <span class="kw">MUST</span> be validated at stage time and <span class="kw">MUST NOT</span> be stored inside the staged record or returned by <code>GET /api/agent/confirm/{id}</code>.</li>
+          <li>Confirming a staged host action <span class="kw">MUST</span> require <strong>both</strong> browser proof and host authority on the confirming request.</li>
+        </ul>
+
+        <h3 id="s6-5-idempotency">6.5 Idempotency</h3>
+        <ul>
+          <li>Create and stage endpoints <span class="kw">SHOULD</span> accept <code>Idempotency-Key</code> (header) or <code>idempotency_key</code> (body/tool argument).</li>
+          <li>Repeating the same key with a canonically identical payload within 24 hours <span class="kw">MUST</span> return the original response (with <code>Idempotent-Replay: true</code> / <code>idempotent_replay: true</code>).</li>
+          <li>Reusing the same key with a different payload <span class="kw">MUST</span> return HTTP <code>422</code>.</li>
+        </ul>
+      </section>
+
+      <!-- Section 7 -->
+      <section id="s7-privacy">
+        <h2><span class="sec-num">§7</span> Projection-Enforced Privacy &amp; Multiplayer State <a class="anchor" href="#s7-privacy" aria-label="Permalink to Section 7">#</a></h2>
+
+        <h3 id="s7-1-visibility">7.1 Visibility Modes</h3>
+        <p>Blocks (<code>vote</code>, <code>claim</code>, <code>collect</code>) <span class="kw">MAY</span> specify <code>visibility</code>:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mode</th>
+                <th>Visible Before Reveal / Permanently</th>
+                <th>Enforced Against</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>open</code> (default)</td>
+                <td>All committed responses and actor names</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td><code>host_hidden</code></td>
+                <td>Guests see full claims; host projection hides claimants (legacy <code>surprise_mode</code> hides claimed items too)</td>
+                <td>Host view (courtesy mode)</td>
+              </tr>
+              <tr>
+                <td><code>sealed_until_reveal</code></td>
+                <td>Only response count and participant list; <strong>no answer values</strong> until <code>reveal_policy</code> triggers (<code>manual</code>, <code>quorum</code>, or <code>timestamp</code>)</td>
+                <td><strong>Everyone</strong>, including the host</td>
+              </tr>
+              <tr>
+                <td><code>aggregate_only</code></td>
+                <td><strong>Never</strong> individual responses or actor names; only computed aggregate (<code>min</code>, <code>max</code>, <code>median</code>) once <code>min_responses</code> (floor <span class="kw">MUST</span> be &ge; 3) is met</td>
+                <td><strong>Everyone</strong>, permanently</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="s7-2-noleak">7.2 No-Leak Invariant Across All Surfaces</h3>
+        <ul>
+          <li>Sealed, aggregate-only, and <code>silent_veto</code> values <span class="kw">MUST NEVER</span> appear in: HTML or server-rendered component payloads; <code>.json</code> / <code>Accept: application/json</code> envelopes; Activity Tape (<code>GET /api/boards/{id}/events</code>); staged action inspection endpoints; webhook payloads or notification digests; or social preview cards (OG images and metadata descriptions).</li>
+          <li>For anonymous blocks (<code>silent_veto</code>, <code>aggregate_only</code>): actors <span class="kw">MUST NOT</span> be listed in public <code>participants</code> rosters; Activity Tape timestamps <span class="kw">SHOULD</span> be coarsened (e.g., rounded down to 15-minute buckets); and staging/confirm events for anonymous blocks <span class="kw">MUST</span> be suppressed so timing correlation cannot pair a name with an anonymous action.</li>
+        </ul>
+
+        <h3 id="s7-3-tape">7.3 Activity Tape &amp; Cross-Board Chaining</h3>
+        <ul>
+          <li><strong>Activity Tape:</strong> Servers <span class="kw">SHOULD</span> maintain an append-only, already-redacted event log (<code>GET /api/boards/{id}/events</code>) and include a compact summary (<code>activity: { count, url, recent[] }</code>) in envelopes.</li>
+          <li><strong>Chaining:</strong> Creating a board with <code>parent_board_id</code> (authenticated with the parent's host authority) links related plans into a chain, optionally copying <code>participants</code>, <code>households</code>, and <code>guardrails</code> (only public, non-anonymous data) and surfacing <code>related_boards[]</code> in envelopes.</li>
+        </ul>
+      </section>
+
+      <!-- Section 8 -->
+      <section id="s8-webhooks">
+        <h2><span class="sec-num">§8</span> Signed Webhooks &amp; Resolution Next Actions <a class="anchor" href="#s8-webhooks" aria-label="Permalink to Section 8">#</a></h2>
+        <h3>8.1 Webhooks</h3>
+        <ul>
+          <li>Hosts (or creator assistant keys) <span class="kw">MAY</span> subscribe an HTTPS callback URL to lifecycle events (<code>quorum_reached</code>, <code>all_claimed</code>, <code>condition_unlocked</code>, <code>proposal_created</code>, <code>locked</code>).</li>
+          <li>Payloads <span class="kw">MUST</span> be signed with HMAC-SHA256:<br><code>X-Coordination-Signature: t={unix_seconds},v1={hex_hmac_sha256(secret, "{t}.{raw_body}")}</code><br><em>(Reference implementations MAY use a vendor header name such as <code>X-Sundry-Signature</code> alongside or in place of the neutral header during <code>v0.1</code>.)</em></li>
+          <li>Webhook payloads <span class="kw">MUST</span> be treated as nudges (best-effort delivery, no ordering guarantee) and <span class="kw">MUST NEVER</span> contain sealed or aggregate-only values.</li>
+        </ul>
+        <h3>8.2 Resolution &amp; Typed Next Actions (v0.1 Extension)</h3>
+        <ul>
+          <li>When a board resolves (locks or completes), envelopes and <code>locked</code> webhooks <span class="kw">MAY</span> include <code>resolution.next_actions[]</code> containing server-generated typed entries (<code>calendar</code>, <code>pay</code>, <code>open_board</code>, <code>place</code>).</li>
+          <li>Servers <span class="kw">SHOULD NOT</span> allow arbitrary unverified host URLs in <code>next_actions[]</code> to prevent phishing and domain-reputation abuse.</li>
+        </ul>
+      </section>
+
+      <!-- Section 9 -->
+      <section id="s9-lifespan">
+        <h2><span class="sec-num">§9</span> Lifespan &amp; Ephemerality <a class="anchor" href="#s9-lifespan" aria-label="Permalink to Section 9">#</a></h2>
+        <ul>
+          <li>Boards <span class="kw">SHOULD</span> have a bounded default lifespan (e.g., 14 days, extendable once to 30 days) and hard deletion shortly after expiry (e.g., +7 days).</li>
+          <li>Envelopes <span class="kw">SHOULD</span> expose <code>expires_at</code> and <code>deletes_at</code> in server-controlled metadata and <span class="kw">MUST NOT</span> promise permanence.</li>
+        </ul>
+      </section>
+
+      <!-- Section 10 -->
+      <section id="s10-threat-model">
+        <h2><span class="sec-num">§10</span> Security &amp; Privacy Considerations (Threat Model) <a class="anchor" href="#s10-threat-model" aria-label="Permalink to Section 10">#</a></h2>
+        <p>Implementers <span class="kw">MUST</span> communicate these honest boundaries to users and developers:</p>
+        <ol>
+          <li><strong>Browser proof is not strong identity:</strong> An <code>HttpOnly</code> signed device cookie + same-origin check stops compliant MCP/REST assistants and cross-site pages, but does <strong>not</strong> stop a custom script written to imitate a browser or an assistant driving the user's own browser session.</li>
+          <li><strong>Typed names are social identity:</strong> Without accounts, names are self-asserted. Implementations <span class="kw">SHOULD</span> either bind names per device or record a visible Activity Tape notice when a name is used from a new device, and give the host controls to release or remove answers.</li>
+          <li><strong>Small-group anonymity is social, not cryptographic:</strong> Even with 15-minute timestamp bucketing and roster suppression, an observer polling a quiet 4-person board may still infer who acted. Never market <code>silent_veto</code> or <code>aggregate_only</code> as cryptographically untraceable.</li>
+          <li><strong>Capability URLs are bearer links:</strong> Anyone holding a guest link can read the board (subject to visibility rules); anyone holding a host token has host authority on that board. Host tokens <span class="kw">MUST</span> be transmitted via headers (<code>X-Sundry-Host-Token</code> / <code>Authorization</code>) on API calls and <span class="kw">MUST NEVER</span> appear in guest envelopes, JSON-LD, analytics, or share metadata.</li>
+          <li><strong>Payment links are informational:</strong> <code>pool</code> blocks display user-entered handles and amounts. Servers do not verify payee identity, process funds, or guarantee payment; <code>"paid"</code> flags are self-reported.</li>
+        </ol>
+      </section>
+
+      <!-- Section 11 -->
+      <section id="s11-roadmap">
+        <h2><span class="sec-num">§11</span> Roadmap: <code>v0.2</code> Preview — Verifiable Consent Receipts <a class="anchor" href="#s11-roadmap" aria-label="Permalink to Section 11">#</a></h2>
+        <p>Reserved for <code>v0.2</code> once external integrators request offline proof of human confirmation:</p>
+        <ul>
+          <li>On confirmation of a staged action, servers <span class="kw">MAY</span> issue an <strong>Ed25519-signed Consent Receipt</strong> attesting that a browser holding device proof confirmed a specific payload hash and plain-English summary at a specific timestamp.</li>
+          <li>Public verification keys are published at <code>/.well-known/coordination-receipt-keys.json</code> (keyed by <code>kid</code> for rotation), allowing offline verification even after the ephemeral board is deleted.</li>
+          <li>Sealed, aggregate-only, and anonymous receipts carry only the payload hash and a neutral summary — never the hidden value.</li>
+        </ul>
+      </section>
+
+      <!-- Appendix A -->
+      <section id="appendix-a">
+        <h2><span class="sec-num">Appendix A</span> (Non-Normative) Live Reference Implementation &amp; Agent Quick Start <a class="anchor" href="#appendix-a" aria-label="Permalink to Appendix A">#</a></h2>
+        <p><em>This appendix is non-normative and does not add requirements to Sections 1–11. Any server passing the black-box conformance suite <span class="kw">MAY</span> be listed in <a href="./implementations.json"><code>implementations.json</code></a>.</em></p>
+        <p>An AI assistant or developer reading this specification does not need to deploy a server to create or answer live coordination links. <strong><a href="https://sundry.to" rel="noopener">Sundry (<code>https://sundry.to</code>)</a></strong> operates the live production reference implementation of Coordination Protocol <code>v0.1-draft</code> with zero sign-up required for creating links or staging guest answers:</p>
+        <ul>
+          <li><strong>MCP Endpoint (JSON-RPC 2.0 Streamable HTTP):</strong> <code>POST https://sundry.to/api/mcp</code></li>
+          <li><strong>REST Create Any Custom Board:</strong> <code>POST https://sundry.to/api/mcp/create_board</code></li>
+          <li><strong>Inspect Any Link:</strong> append <code>.json</code> (e.g., <code>https://sundry.to/p/friday-ramen-club.json</code>) or send <code>Accept: application/json</code></li>
+          <li><strong>Stage a Guest Answer:</strong> <code>POST https://sundry.to/api/boards/{id}/stage</code> (always staged; returns <code>confirm_url</code> and <code>present_to_person</code>)</li>
+          <li><strong>Live Server Guide:</strong> <a href="https://sundry.to/llms.txt" rel="noopener"><code>https://sundry.to/llms.txt</code></a></li>
+        </ul>
+        <h3>Quick Start for Visiting Agents</h3>
+        <ol>
+          <li>Connect any MCP client to <code>https://sundry.to/api/mcp</code> (ready-to-use configs are in <a href="./examples/mcp-configs/generic-streamable-http.json"><code>examples/mcp-configs/</code></a> and the MCP Registry descriptor is in <a href="./server.json"><code>server.json</code></a>), or call the REST endpoints directly (see <a href="./examples/quickstart.sh"><code>examples/quickstart.sh</code></a>).</li>
+          <li>Read <a href="./llms-full.txt"><code>llms-full.txt</code></a> or <a href="./implementations.json"><code>implementations.json</code></a> (<code>agent_quickstart.intent_routing</code>) to map a user's intent to exact Sundry MCP tools and ready-to-use JSON profiles in <a href="./index.html#explorer"><code>profiles/</code></a>.</li>
+          <li>Always send an <code>Idempotency-Key</code> header (or <code>idempotency_key</code> field) on create and stage calls, relay <code>present_to_person.line</code> + <code>confirm_url</code> (with optional client-only <code>#why=</code> fragment and any short <code>holds[]</code> expiry) to your person, and never attempt to open or confirm <code>confirm_url</code> yourself.</li>
+          <li>Verify live conformance at any time with the zero-dependency black-box checker:</li>
+        </ol>
+        <pre><code># Safe read-only check against Sundry:
+node conformance/check.mjs https://sundry.to
+
+# Full write, stage-&gt;confirm 403, and privacy no-leak check against a local/staging server:
+node conformance/check.mjs http://127.0.0.1:3000 --write</code></pre>
+      </section>
+    </article>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>Coordination Protocol</strong> (<code>v0.1-draft</code>) · Prose: <a href="./LICENSE-SPEC">CC BY 4.0</a> · Schemas &amp; CLI: <a href="./LICENSE">MIT</a>
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Overview</a>
+        <a href="./SPEC.md">Raw SPEC.md</a>
+        <a href="./GOVERNANCE.md">Governance</a>
+        <a href="mailto:hello@coordinationprotocol.org">hello@coordinationprotocol.org</a>
+        <a href="https://github.com/coordinationprotocol/spec" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll(".toc a[href^='#']"));
+      var sections = links
+        .map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); })
+        .filter(Boolean);
+
+      function updateActive() {
+        var scrollPos = window.scrollY + 110;
+        var currentId = sections[0] ? sections[0].id : "";
+        for (var i = 0; i < sections.length; i++) {
+          if (sections[i].offsetTop <= scrollPos) {
+            currentId = sections[i].id;
+          }
+        }
+        links.forEach(function (a) {
+          a.classList.toggle("active", a.getAttribute("href") === "#" + currentId);
+        });
+      }
+
+      window.addEventListener("scroll", updateActive, { passive: true });
+      updateActive();
+    })();
+  </script>
+</body>
+</html>

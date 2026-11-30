@@ -1,0 +1,38 @@
+{
+  "title": "January Book Club · Sealed Ranked Ballot",
+  "subtitle": "Rank the 4 finalists privately. All ballots stay sealed until 5 members submit — then everything flips face-up at once.",
+  "theme": "storybook",
+  "host_name": "Priya",
+  "blocks": [
+    {
+      "id": "rules",
+      "type": "context",
+      "heading": "How it works",
+      "entries": [
+        { "label": "Reveal", "value": "Automatic simultaneous reveal at 5 sealed ballots" },
+        { "label": "Length cap", "value": "Under 350 pages so everyone finishes by Jan 28" }
+      ]
+    },
+    {
+      "id": "ballot",
+      "type": "vote",
+      "heading": "Rank Your Picks (1st to 4th)",
+      "mode": "ranked",
+      "visibility": "sealed_until_reveal",
+      "reveal_policy": {
+        "trigger": "quorum",
+        "quorum_count": 5
+      },
+      "options": [
+        { "id": "piranesi", "label": "Piranesi — Susanna Clarke" },
+        { "id": "pachinko", "label": "Pachinko — Min Jin Lee" },
+        { "id": "sea-of-tranquility", "label": "Sea of Tranquility — Emily St. John Mandel" },
+        { "id": "small-things", "label": "Small Things Like These — Claire Keegan" }
+      ]
+    }
+  ],
+  "resolution": {
+    "quorum_count": 5,
+    "output_artifact": "summary_list"
+  }
+}

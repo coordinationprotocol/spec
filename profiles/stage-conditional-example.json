@@ -1,0 +1,30 @@
+{
+  "actor_name": "Sarah",
+  "via_agent": "Claude",
+  "actions": [
+    {
+      "block_id": "rally",
+      "type": "vote",
+      "values": {
+        "sat-afternoon": "in"
+      },
+      "condition": {
+        "min_participants": 6,
+        "max_cost_cents": 10000,
+        "requires_actor": "Devon"
+      }
+    },
+    {
+      "block_id": "rally",
+      "type": "propose",
+      "option": {
+        "label": "Sat Dec 19 · 1:30 PM Backup Sail",
+        "start_iso": "2026-12-19T13:30:00",
+        "end_iso": "2026-12-19T16:30:00",
+        "location": "Sausalito",
+        "amount_cents": 52000
+      },
+      "rationale": "Cheaper backup weekend if fewer than 6 can make Dec 12."
+    }
+  ]
+}

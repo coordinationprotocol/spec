@@ -1,0 +1,58 @@
+{
+  "title": "Tahoe Weekend · Carpool & Arrivals",
+  "subtitle": "Claim an open seat or propose your car, and drop your Friday ETA. Gate codes clear out automatically when this link expires.",
+  "theme": "planner",
+  "host_name": "Rami",
+  "grouping": "household",
+  "chain_label": "Carpool",
+  "hold_seconds": 180,
+  "blocks": [
+    {
+      "id": "arrival-info",
+      "type": "context",
+      "heading": "Arrival & parking",
+      "entries": [
+        { "label": "Driveway", "value": "Fits 3 cars max — please carpool from the Bay" },
+        { "label": "Chains", "value": "AWD or snow chains required on I-80 after dark" }
+      ]
+    },
+    {
+      "id": "cars",
+      "type": "claim",
+      "heading": "Open Carpool Seats (propose your car if driving)",
+      "mode": "exclusive",
+      "visibility": "open",
+      "allow_proposals": true,
+      "max_proposals_per_actor": 2,
+      "items": [
+        {
+          "id": "rami-outback",
+          "label": "Rami's Outback · Leaving SF 2:00 PM",
+          "detail": "Roof box for skis; pickup near Duboce Park",
+          "max_claims": 3,
+          "category_tag": "SF"
+        },
+        {
+          "id": "maya-civic",
+          "label": "Maya's Civic · Leaving Oakland 3:15 PM",
+          "detail": "Pickup at Rockridge BART",
+          "max_claims": 2,
+          "category_tag": "East Bay"
+        }
+      ]
+    },
+    {
+      "id": "etas",
+      "type": "collect",
+      "heading": "Your Friday ETA & Flight / Car",
+      "fields": [
+        { "id": "eta", "label": "Estimated arrival", "kind": "eta_iso" },
+        { "id": "passengers", "label": "People in your group", "kind": "headcount", "placeholder": "2" },
+        { "id": "flight_or_car", "label": "Flight # or pickup note", "kind": "text", "placeholder": "SFO landing 1:10 PM, 1 duffel + skis" }
+      ]
+    }
+  ],
+  "resolution": {
+    "output_artifact": "summary_list"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "title": "Leo turns 6",
+  "subtitle": "Saturday Dec 12 · Golden Gate Park Picnic · Your presence is plenty.",
+  "theme": "storybook",
+  "host_name": "Hannah & David",
+  "agent_note": "He already has plenty of magnetic tiles and please no slime; beginner chapter books or wooden trains are a hit.",
+  "blocks": [
+    {
+      "id": "notes",
+      "type": "context",
+      "heading": "Sizes & Vibes",
+      "entries": [
+        { "label": "Sizes", "value": "6T shirts, 6 pants, 12C sneakers" },
+        { "label": "Vibes", "value": "Wooden trains, bug catchers, watercolor painting" }
+      ],
+      "guardrails": {
+        "no_thanks": ["Stuffed animals", "Battery-powered noisemakers"]
+      }
+    },
+    {
+      "id": "gifts",
+      "type": "claim",
+      "heading": "Gift Ideas",
+      "mode": "exclusive",
+      "visibility": "host_hidden",
+      "surprise_mode": true,
+      "items": [
+        { "id": "brio-bridge", "label": "BRIO Double Suspension Bridge", "amount_cents": 3900, "max_claims": 1, "kind": "url" },
+        { "id": "fav-book", "label": "A favorite hardcover picture book from your childhood", "max_claims": 1, "kind": "vibe" }
+      ]
+    },
+    {
+      "id": "bike-fund",
+      "type": "pool",
+      "heading": "Woom 3 Lightweight Pedal Bike",
+      "mode": "group_goal",
+      "currency": "USD",
+      "goal_cents": 35000,
+      "payout": { "recipient_name": "Hannah", "method": "venmo", "handle": "" }
+    }
+  ],
+  "resolution": {
+    "output_artifact": "summary_list"
+  }
+}

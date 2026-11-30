@@ -1,0 +1,52 @@
+{
+  "title": "Thank You, Coach Dana!",
+  "subtitle": "Sign the card before Friday's banquet — and chip in toward a coffee roaster gift card if you'd like.",
+  "theme": "storybook",
+  "host_name": "Parents of U10 Sharks",
+  "blocks": [
+    {
+      "id": "occasion",
+      "type": "context",
+      "heading": "Card details",
+      "entries": [
+        { "label": "Presentation", "value": "Friday 6:00 PM at the end-of-season pizza picnic" },
+        { "label": "Gift idea", "value": "Local coffee shop + running store gift card" }
+      ],
+      "guardrails": {
+        "no_thanks": ["Mentioning this in the main team chat — keeping it a surprise!"]
+      }
+    },
+    {
+      "id": "notes",
+      "type": "collect",
+      "heading": "Sign the Card",
+      "visibility": "sealed_until_reveal",
+      "reveal_policy": {
+        "trigger": "timestamp",
+        "reveal_at": "2026-12-11T18:00:00"
+      },
+      "fields": [
+        { "id": "signed_by", "label": "From (player / family)", "kind": "text", "placeholder": "Leo & the Chen family" },
+        { "id": "message", "label": "Your note for Coach Dana", "kind": "text", "placeholder": "Thanks for making every rainy Saturday practice fun!" }
+      ]
+    },
+    {
+      "id": "gift-pool",
+      "type": "pool",
+      "heading": "Optional Group Gift Pledge",
+      "mode": "group_goal",
+      "currency": "USD",
+      "goal_cents": 20000,
+      "detail": "Pledges are self-reported; payments happen directly via Venmo.",
+      "payout": {
+        "recipient_name": "Hannah",
+        "method": "venmo",
+        "handle": "hannah-team-mom"
+      }
+    }
+  ],
+  "resolution": {
+    "locks_at": "2026-12-11T17:00:00",
+    "output_artifact": "payment_links"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "title": "Bay Sail Charter Rally",
+  "subtitle": "Strikes only when enough of us are in — pledge unconditionally or set a headcount, cost, or buddy condition.",
+  "theme": "planner",
+  "host_name": "Rami",
+  "agent_note": "Total boat charter is $600 split among everyone who is In. Prefer Saturday afternoon if weather is clear.",
+  "blocks": [
+    {
+      "id": "charter-details",
+      "type": "context",
+      "heading": "Charter details",
+      "entries": [
+        { "label": "Marina", "value": "Sausalito Clipper Yacht Harbor · Slip 14" },
+        { "label": "Included", "value": "3-hour captain + boat; bring warm layers" }
+      ],
+      "guardrails": {
+        "budget_cap_cents": 10000
+      }
+    },
+    {
+      "id": "rally",
+      "type": "vote",
+      "heading": "Pick a sailing window (conditions & counter-proposals open)",
+      "mode": "tri_state",
+      "visibility": "open",
+      "allow_proposals": true,
+      "max_proposals_per_actor": 2,
+      "options": [
+        {
+          "id": "sat-afternoon",
+          "label": "Sat Dec 12 · 2:00 PM Sail",
+          "start_iso": "2026-12-12T14:00:00",
+          "end_iso": "2026-12-12T17:00:00",
+          "location": "Sausalito",
+          "amount_cents": 60000
+        },
+        {
+          "id": "sun-morning",
+          "label": "Sun Dec 13 · 10:30 AM Sail",
+          "start_iso": "2026-12-13T10:30:00",
+          "end_iso": "2026-12-13T13:30:00",
+          "location": "Sausalito",
+          "amount_cents": 54000
+        }
+      ]
+    }
+  ],
+  "resolution": {
+    "quorum_count": 6,
+    "locks_at": "2026-12-10T18:00:00",
+    "locks_label": "Thu 6 PM",
+    "output_artifact": "ics_calendar"
+  }
+}

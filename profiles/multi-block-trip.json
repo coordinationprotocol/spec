@@ -1,0 +1,55 @@
+{
+  "title": "Tahoe Cabin Weekend",
+  "subtitle": "Dec 11–13 · Truckee A-Frame · 4 bedrooms",
+  "theme": "planner",
+  "host_name": "Rami",
+  "grouping": "household",
+  "blocks": [
+    {
+      "id": "house-rules",
+      "type": "context",
+      "heading": "Cabin details & guardrails",
+      "entries": [
+        { "label": "Check-in", "value": "Friday after 4:00 PM" },
+        { "label": "Snow gear", "value": "AWD or chains required on I-80; driveway fits 3 cars" }
+      ],
+      "guardrails": {
+        "no_thanks": ["Paper plates", "Extra firewood"],
+        "dietary": ["Priya is vegetarian"]
+      }
+    },
+    {
+      "id": "bedrooms",
+      "type": "claim",
+      "heading": "Bedrooms (1st-come)",
+      "mode": "exclusive",
+      "items": [
+        { "id": "king-loft", "label": "Primary King Loft", "max_claims": 1 },
+        { "id": "cedar-queen", "label": "Cedar Queen Room", "max_claims": 1 },
+        { "id": "bunk-room", "label": "A-Frame Bunk Room", "max_claims": 1 }
+      ]
+    },
+    {
+      "id": "budget",
+      "type": "collect",
+      "heading": "Private Budget Comfort Ceiling",
+      "visibility": "aggregate_only",
+      "reveal_policy": { "aggregation": "min", "min_responses": 3 },
+      "fields": [
+        { "id": "max_usd", "label": "Comfortable max per person ($)", "kind": "number" }
+      ]
+    },
+    {
+      "id": "arrivals",
+      "type": "collect",
+      "heading": "Friday ETA & Carpool",
+      "fields": [
+        { "id": "eta", "label": "Friday ETA", "kind": "eta_iso" },
+        { "id": "headcount", "label": "People in car", "kind": "headcount" }
+      ]
+    }
+  ],
+  "resolution": {
+    "output_artifact": "summary_list"
+  }
+}

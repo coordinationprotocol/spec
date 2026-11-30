@@ -1,0 +1,16 @@
+{
+  "name": "@coordination-protocol/conformance",
+  "version": "0.1.0",
+  "description": "Zero-dependency black-box conformance runner for Coordination Protocol v0.1 servers.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "coord-check": "./check.mjs"
+  },
+  "scripts": {
+    "check:sundry": "node ./check.mjs https://sundry.to"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

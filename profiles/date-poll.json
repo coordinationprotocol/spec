@@ -1,0 +1,27 @@
+{
+  "title": "Friday Ramen & Natural Wine",
+  "subtitle": "Tap In, If needed, or Out — locks automatically Wednesday at 5 PM.",
+  "theme": "planner",
+  "host_name": "Maya",
+  "agent_note": "Saturday is slightly preferred because two couples already have a sitter lined up.",
+  "blocks": [
+    {
+      "id": "dates",
+      "type": "vote",
+      "heading": "Candidate Dates",
+      "mode": "tri_state",
+      "allow_proposals": true,
+      "options": [
+        { "id": "opt-fri", "label": "Fri Dec 4 · 7:30 PM", "start_iso": "2026-12-04T19:30:00", "end_iso": "2026-12-04T22:00:00", "location": "Mensho Tokyo, SF" },
+        { "id": "opt-sat", "label": "Sat Dec 5 · 6:30 PM", "start_iso": "2026-12-05T18:30:00", "end_iso": "2026-12-05T21:30:00", "location": "Mensho Tokyo, SF" },
+        { "id": "opt-thu", "label": "Thu Dec 10 · 7:00 PM", "start_iso": "2026-12-10T19:00:00", "end_iso": "2026-12-10T21:30:00", "location": "Mensho Tokyo, SF" }
+      ]
+    }
+  ],
+  "resolution": {
+    "quorum_count": 4,
+    "locks_at": "2026-12-02T17:00:00",
+    "locks_label": "Wed 5 PM",
+    "output_artifact": "ics_calendar"
+  }
+}
