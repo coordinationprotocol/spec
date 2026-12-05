@@ -1,0 +1,39 @@
+{
+  "title": "Q1 Security Penetration Test · Blind Multi-Vendor RFP",
+  "subtitle": "Quotes stay sealed even from the buyer until Friday 5 PM UTC. Unsealing atomically locks the RFP and shows quotes strictly to the buyer.",
+  "theme": "minimal",
+  "host_name": "Priya (Head of Security)",
+  "blocks": [
+    {
+      "id": "rfp-brief",
+      "type": "context",
+      "heading": "RFP Scope & Rules",
+      "entries": [
+        { "label": "Scope", "value": "External API + web app penetration test (2-week window in January)" },
+        { "label": "Fairness Guarantee", "value": "Buyer cannot peek before Friday 5 PM UTC; board locks permanently upon unseal" },
+        { "label": "Competitor Privacy", "value": "Rival vendors never see each other's names or bids (reveal_audience: host_only)" }
+      ]
+    },
+    {
+      "id": "vendor-quotes",
+      "type": "collect",
+      "heading": "Sealed Vendor Quote",
+      "visibility": "sealed_until_reveal",
+      "reveal_audience": "host_only",
+      "include_summary_stats": true,
+      "reveal_policy": {
+        "trigger": "timestamp",
+        "reveal_at": "2026-12-18T17:00:00Z"
+      },
+      "fields": [
+        { "id": "fixed_fee_usd", "label": "Fixed fee (USD)", "kind": "number", "min": 5000, "max": 250000, "placeholder": "35000" },
+        { "id": "weeks_to_ship", "label": "Weeks from kickoff to final report", "kind": "number", "min": 1, "max": 12, "placeholder": "3" },
+        { "id": "lead_seniority", "label": "Lead tester credentials & availability", "kind": "text", "placeholder": "Principal tester, OSCP/OSEP, available Jan 12" },
+        { "id": "key_risk", "label": "Biggest scope assumption or risk", "kind": "text", "placeholder": "Staging environment parity + test credentials" }
+      ]
+    }
+  ],
+  "resolution": {
+    "output_artifact": "decision_receipt"
+  }
+}

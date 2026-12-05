@@ -1,0 +1,39 @@
+{
+  "title": "Friday Movie Night Bracket",
+  "subtitle": "Quick head-to-head matchups — 7 taps, scored with regularized Bradley-Terry.",
+  "theme": "bracket",
+  "host_name": "Jules",
+  "blocks": [
+    {
+      "id": "brief",
+      "type": "context",
+      "heading": "Rules",
+      "entries": [
+        { "label": "Format", "value": "8 films · randomized solo knockout" },
+        { "label": "Reveal", "value": "Opens once 5 people finish their bracket" }
+      ]
+    },
+    {
+      "id": "movie-duel",
+      "type": "vote",
+      "heading": "Head-to-Head Matchups",
+      "mode": "duel",
+      "duel_style": "knockout_solo",
+      "visibility": "sealed_until_reveal",
+      "reveal_policy": {
+        "trigger": "quorum",
+        "quorum_count": 5
+      },
+      "options": [
+        { "id": "m1", "label": "Heat (1995)" },
+        { "id": "m2", "label": "Spirited Away (2001)" },
+        { "id": "m3", "label": "In the Mood for Love (2000)" },
+        { "id": "m4", "label": "Knives Out (2019)" },
+        { "id": "m5", "label": "Paddington 2 (2017)" },
+        { "id": "m6", "label": "The Thing (1982)" },
+        { "id": "m7", "label": "Past Lives (2023)" },
+        { "id": "m8", "label": "Mad Max: Fury Road (2015)" }
+      ]
+    }
+  ]
+}

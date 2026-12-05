@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sundry-work": {
+      "type": "http",
+      "url": "https://sundry.to/api/mcp?profile=work"
+    }
+  }
+}

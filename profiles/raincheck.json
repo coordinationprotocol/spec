@@ -1,0 +1,35 @@
+{
+  "title": "Thursday Night Dinner Check-In",
+  "subtitle": "Tap 'Keep it on' or tuck a private raincheck. Plans only reschedule if 2 or more tuck one.",
+  "theme": "raincheck",
+  "host_name": "Sam",
+  "blocks": [
+    {
+      "id": "plan",
+      "type": "context",
+      "heading": "The Plan",
+      "entries": [
+        { "label": "When", "value": "Thu Dec 10 · 7:30 PM" },
+        { "label": "Rule", "value": "Both choices look identical in check-in count; private bails erase at cutoff if below threshold." }
+      ]
+    },
+    {
+      "id": "raincheck",
+      "type": "vote",
+      "heading": "Private Check-In",
+      "mode": "tri_state",
+      "visibility": "threshold_only",
+      "reveal_policy": {
+        "trigger": "quorum",
+        "threshold_count": 2
+      },
+      "options": [
+        { "id": "bail", "label": "Reschedule Thursday Dinner" }
+      ]
+    }
+  ],
+  "resolution": {
+    "locks_at": "2026-12-10T16:00:00",
+    "locks_label": "Thu 4 PM"
+  }
+}

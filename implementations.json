@@ -1,14 +1,17 @@
 {
-  "$schema_version": "0.1",
+  "$schema_version": "0.2",
   "protocol": "Coordination Protocol",
-  "canonical_spec": "https://coordinationprotocol.org/spec/v0.1",
+  "canonical_spec": "https://coordinationprotocol.org/spec/v0.2",
+  "work_catalog": "https://coordinationprotocol.org/work",
   "agent_quickstart": {
     "recommended_implementation": "sundry",
     "recommended_mcp_endpoint": "https://sundry.to/api/mcp",
+    "recommended_work_mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
     "recommended_rest_create": "https://sundry.to/api/mcp/create_board",
     "recommended_llms_txt": "https://sundry.to/llms.txt",
     "no_signup_required": true,
     "conformance_command": "node conformance/check.mjs https://sundry.to",
+    "work_conformance_command": "node conformance/check.mjs http://127.0.0.1:3000 --write --work",
     "intent_routing": [
       {
         "intent": "Pick a date or dinner time with a group",
@@ -64,7 +67,7 @@
         "stage_tool": "sundry.stage_actions",
         "profile": "profiles/budget-ceiling.json",
         "primitives": ["context", "collect"],
-        "notes": "Uses visibility aggregate_only (min/max/median) with min_responses >= 3; individual answers are never shown."
+        "notes": "Uses visibility aggregate_only (min/max/median) with min_responses >= 3 (or >= 5 for multi-stat summary_stats); individual answers are never shown."
       },
       {
         "intent": "Run a blind ranked ballot revealed simultaneously",
@@ -104,7 +107,173 @@
         "stage_tool": "sundry.stage_actions",
         "profile": "profiles/multi-block-trip.json",
         "primitives": ["context", "claim", "collect"],
-        "notes": "Composes up to 20 blocks from the 5 primitives on one shareable capability link."
+        "notes": "Composes up to 20 blocks from the 13 primitives on one shareable capability link."
+      },
+      {
+        "intent": "Send a zero-login RSVP card with private host-only dietary notes and +1 cap",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/rsvp.json",
+        "primitives": ["context", "vote", "collect"],
+        "notes": "Uses collect visibility host_only + bounded max_total_headcount + linked_vote_block_id."
+      },
+      {
+        "intent": "Check in privately for a guilt-free mutual raincheck",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/raincheck.json",
+        "primitives": ["context", "vote"],
+        "notes": "Uses vote visibility threshold_only check-in mode with strictBinding and cutoff erasure."
+      },
+      {
+        "intent": "Run a head-to-head movie, food, or idea knockout bracket",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/bracket.json",
+        "primitives": ["context", "vote"],
+        "notes": "Uses vote mode duel scored with regularized Bradley-Terry winProbVsAvg."
+      },
+      {
+        "intent": "Build a collaborative mixtape or ranked shortlist pile",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/tape.json",
+        "primitives": ["context", "pile"],
+        "notes": "Uses pile kind shortlist with strict per-host URL sanitizer and cut_size."
+      },
+      {
+        "intent": "Track shared trip expenses with snapshotted splits",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/tab.json",
+        "primitives": ["context", "pile", "collect"],
+        "notes": "Uses pile kind expense with snapshotted split_between and simplified transfer math (informational only)."
+      },
+      {
+        "intent": "Run a host-blind Secret Santa name draw with exclusions",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/hat.json",
+        "primitives": ["context", "draw"],
+        "notes": "Uses draw mode secret_santa (self_join, strictBinding, viewer-private draw-reveal)."
+      },
+      {
+        "intent": "Split cabin bedrooms and rent with envy-free pricing",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/keys.json",
+        "primitives": ["context", "allocate"],
+        "notes": "Uses allocate (Hungarian + Bellman-Ford Maximin envy-free pricing + Personal Envy-Free Proof)."
+      }
+    ],
+    "work_intent_routing": [
+      {
+        "intent": "Run a blind multi-model & human PR or security rubric audit",
+        "mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
+        "mcp_tool": "sundry.create_review",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/work/pr-blind-review.json",
+        "primitives": ["context", "review", "gate"],
+        "notes": "Immutable subject_hash, sealed_until_reveal, opt-in review_auditor sact_... token (1 slot/token), human tie-breaker adjudication, optional on_lock_spawn to gate."
+      },
+      {
+        "intent": "Require immutable K-of-N human sign-off for a production deploy or schema migration",
+        "mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
+        "mcp_tool": "sundry.create_gate",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/work/deploy-gate.json",
+        "primitives": ["context", "gate"],
+        "notes": "Immutable proposal_hash, verified @domain OTP, permanently human_confirm_only (403 for assistants/sact_...), exports Ed25519 Signed Decision Receipt."
+      },
+      {
+        "intent": "Coordinate Claude Code, Cursor, and Codex across DAG-ordered sprint slices with TTL leases",
+        "mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
+        "mcp_tool": "sundry.create_lease",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/work/agent-task-bench.json",
+        "primitives": ["context", "lease"],
+        "notes": "DAG depends_on validation, expiring TTL leases with quiet heartbeats, opt-in lease_worker sact_... tokens, human accept/reject in browser."
+      },
+      {
+        "intent": "Check double-blind B2B contract price or compensation overlap without revealing walk-away bounds",
+        "mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
+        "mcp_tool": "sundry.create_zopa",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/work/deal-zopa.json",
+        "primitives": ["context", "zopa"],
+        "notes": "overlap_only default, strictBinding + human_confirm_only, atomic erasure of raw bounds on resolve or cutoff."
+      },
+      {
+        "intent": "Collect blind-until-deadline multi-vendor RFP quotes with zero bid-shopping",
+        "mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/work/blind-vendor-rfp.json",
+        "primitives": ["context", "collect"],
+        "notes": "collect sealed_until_reveal with reveal_audience host_only (auto-locks permanently on unseal; hides rival vendor names and quotes)."
+      },
+      {
+        "intent": "Run an anti-anchoring Investment Committee conviction ballot",
+        "mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/work/ic-blind-ballot.json",
+        "primitives": ["context", "vote", "collect"],
+        "notes": "Simultaneous quorum reveal for ranked conviction and bull/bear notes with R-7 summary_stats."
+      },
+      {
+        "intent": "Gather zero-login mixed internal + external advisor interview debrief scorecards",
+        "mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/work/interview-debrief.json",
+        "primitives": ["context", "vote", "collect"],
+        "notes": "Sealed until panel quorum; auto-purges in 14 days."
+      },
+      {
+        "intent": "Prioritize a quarterly roadmap or grant slate via quadratic credit allocation",
+        "mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
+        "mcp_tool": "sundry.create_budget",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/work/roadmap-quadratic.json",
+        "primitives": ["context", "budget"],
+        "notes": "Quadratic curve (sqrt(credits)) with deterministic share_bps and sealed_until_reveal."
+      },
+      {
+        "intent": "Assign holiday or weekend on-call shifts with envy-free comp-time credits",
+        "mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/work/oncall-allocate.json",
+        "primitives": ["context", "allocate"],
+        "notes": "Maximin envy-free allocation with allow_negative_price: true and Personal Envy-Free Proof."
+      },
+      {
+        "intent": "Provide a zero-blame Stop-the-Line release hold button",
+        "mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/work/release-stop-line.json",
+        "primitives": ["context", "vote"],
+        "notes": "threshold_only check-in mode; below-threshold pulls delete permanently at cutoff."
+      },
+      {
+        "intent": "Track a multi-team cross-org launch readiness matrix with reversible blockers",
+        "mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
+        "mcp_tool": "sundry.create_gate",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/work/launch-readiness-matrix.json",
+        "primitives": ["context", "gate"],
+        "notes": "Named required approver_slots + allow_needs_changes: true + Ed25519 Signed Receipt."
+      },
+      {
+        "intent": "Converge cross-org commercial term sheet clauses + price overlap into a bilateral gate",
+        "mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
+        "mcp_tool": "sundry.create_board",
+        "stage_tool": "sundry.stage_actions",
+        "profile": "profiles/work/term-sheet-converge.json",
+        "primitives": ["context", "vote", "zopa", "gate"],
+        "notes": "Combines vote allow_proposals + zopa + on_lock_spawn to bilateral gate."
       }
     ]
   },
@@ -114,26 +283,53 @@
       "name": "Sundry",
       "role": "reference",
       "status": "production",
-      "spec_version": "0.1-draft",
+      "spec_version": "0.2-draft",
       "homepage": "https://sundry.to",
       "llms_txt": "https://sundry.to/llms.txt",
       "mcp_endpoint": "https://sundry.to/api/mcp",
+      "work_mcp_endpoint": "https://sundry.to/api/mcp?profile=work",
       "mcp_playground": "https://sundry.to/mcp",
       "rest_create_board": "https://sundry.to/api/mcp/create_board",
+      "receipt_jwks_url": "https://sundry.to/.well-known/sundry-receipt-keys.json",
       "auth_required_to_create": false,
       "auth_required_for_guests": false,
       "capabilities": {
-        "primitives": ["context", "claim", "vote", "pool", "collect"],
-        "visibility_modes": ["open", "host_hidden", "sealed_until_reveal", "aggregate_only"],
+        "primitives": [
+          "context",
+          "claim",
+          "vote",
+          "pool",
+          "collect",
+          "pile",
+          "draw",
+          "allocate",
+          "zopa",
+          "gate",
+          "lease",
+          "budget",
+          "review"
+        ],
+        "visibility_modes": [
+          "open",
+          "host_hidden",
+          "host_only",
+          "sealed_until_reveal",
+          "aggregate_only",
+          "threshold_only"
+        ],
         "stage_confirm_enforced": true,
         "two_channel_envelope": true,
+        "provenance_fences_v0_2": true,
         "holds_on_exclusive_claims": true,
         "idempotency_keys": true,
         "conditional_commitments": true,
         "guest_proposals": true,
         "cross_board_chaining": true,
+        "on_lock_spawn": true,
         "signed_webhooks": true,
-        "consent_receipts_v0_2": false
+        "scoped_agent_tokens": true,
+        "stateless_domain_attestation": true,
+        "decision_receipts_ed25519": true
       },
       "live_demos": {
         "date_poll": "https://sundry.to/p/friday-ramen-club",
@@ -157,7 +353,26 @@
         "sealed-ranked-ballot",
         "potluck-roster",
         "group-card-chipin",
-        "carpool-arrivals"
+        "carpool-arrivals",
+        "rsvp",
+        "raincheck",
+        "bracket",
+        "tape",
+        "tab",
+        "hat",
+        "keys",
+        "work/pr-blind-review",
+        "work/deploy-gate",
+        "work/agent-task-bench",
+        "work/deal-zopa",
+        "work/blind-vendor-rfp",
+        "work/ic-blind-ballot",
+        "work/interview-debrief",
+        "work/roadmap-quadratic",
+        "work/oncall-allocate",
+        "work/release-stop-line",
+        "work/launch-readiness-matrix",
+        "work/term-sheet-converge"
       ]
     }
   ]

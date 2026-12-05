@@ -1,0 +1,47 @@
+{
+  "title": "Annual Enterprise License · Double-Blind Price Check",
+  "subtitle": "Check whether Buyer's ceiling and Seller's floor overlap without exposing walk-away numbers. Raw bounds erase atomically on resolution.",
+  "theme": "minimal",
+  "host_name": "Deal Desk",
+  "blocks": [
+    {
+      "id": "deal-scope",
+      "type": "context",
+      "heading": "Commercial Scope",
+      "entries": [
+        { "label": "Scope", "value": "500 seats · 12-month term · SOC-2 Type II + SSO included" },
+        { "label": "Disclosure", "value": "Overlap only (true/false) — zero numeric disclosure on either outcome" },
+        { "label": "Data Retention", "value": "Both raw numbers are permanently deleted the instant the check resolves or expires" }
+      ]
+    },
+    {
+      "id": "price-zopa",
+      "type": "zopa",
+      "heading": "Annual Contract Value (USD cents)",
+      "unit": "currency",
+      "currency": "USD",
+      "resolution_rule": "overlap_only",
+      "min_overlap_width": 0,
+      "visibility": "sealed_until_reveal",
+      "parties": [
+        {
+          "id": "buyer",
+          "label": "Buyer VP",
+          "side": "upper_bound",
+          "require_verified_domain": "buyer.com"
+        },
+        {
+          "id": "seller",
+          "label": "Seller VP",
+          "side": "lower_bound",
+          "require_verified_domain": "vendor.io"
+        }
+      ]
+    }
+  ],
+  "resolution": {
+    "locks_at": "2026-12-14T23:59:00Z",
+    "locks_label": "Expires in 48h",
+    "output_artifact": "decision_receipt"
+  }
+}

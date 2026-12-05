@@ -1,0 +1,33 @@
+{
+  "title": "Big Sur Drive Mixtape (Side A & B)",
+  "subtitle": "Drop up to 4 tracks and heart your top 5 — top 12 make the final tape.",
+  "theme": "tape",
+  "host_name": "Devon",
+  "blocks": [
+    {
+      "id": "liner-notes",
+      "type": "context",
+      "heading": "Liner Notes",
+      "entries": [
+        { "label": "Vibe", "value": "Golden-hour coast highway, warm indie, soul & synth" },
+        { "label": "Cut", "value": "Top 12 tracks by group hearts" }
+      ]
+    },
+    {
+      "id": "tracks",
+      "type": "pile",
+      "kind": "shortlist",
+      "heading": "Track Pile",
+      "item_label": "Track",
+      "subtitle_label": "Artist",
+      "who_can_add": "anyone",
+      "max_items_per_actor": 4,
+      "max_total_items": 40,
+      "allow_upvotes": true,
+      "max_upvotes_per_actor": 5,
+      "cut_size": 12,
+      "url_policy": "music_allowlist",
+      "visibility": "open"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Joshua Tree Weekend Tab",
+  "subtitle": "Log shared groceries, gas, and dinners — simplified to the fewest transfers. Informational math only.",
+  "theme": "tab",
+  "host_name": "Nora",
+  "known_participants": ["Nora", "Sam", "Priya", "Devon"],
+  "blocks": [
+    {
+      "id": "tab-rules",
+      "type": "context",
+      "heading": "Tab Notes",
+      "entries": [
+        { "label": "Currency", "value": "USD (informational only; settle directly via Venmo or Zelle)" },
+        { "label": "Rule", "value": "Each expense snapshots who split it when logged" }
+      ]
+    },
+    {
+      "id": "expenses",
+      "type": "pile",
+      "kind": "expense",
+      "heading": "Shared Expenses",
+      "item_label": "Expense",
+      "currency": "USD",
+      "who_can_add": "anyone",
+      "max_items_per_actor": 25,
+      "max_total_items": 80,
+      "allow_upvotes": false,
+      "url_policy": "none",
+      "visibility": "open"
+    },
+    {
+      "id": "payouts",
+      "type": "collect",
+      "heading": "Optional Payout Handles & Settled Marks",
+      "visibility": "open",
+      "fields": [
+        { "id": "handle", "label": "Venmo / Zelle handle", "kind": "text", "placeholder": "@nora-s" }
+      ]
+    }
+  ]
+}

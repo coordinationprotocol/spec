@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coordinationprotocol.org/schemas/v0.2/webhook-event.schema.json",
+  "title": "CoordinationWebhookEvent (v0.2)",
+  "description": "HMAC-SHA256 signed best-effort push nudge sent to subscribed HTTPS endpoints. Constructed strictly from allowlisted guest-safe fields — MUST NEVER carry sealed values, host_only notes/quotes, zopa raw bounds, domain_dedupe_hash, or host tokens.",
+  "type": "object",
+  "required": ["event", "board_id", "title", "human_url", "json_url", "summary", "timestamp"],
+  "properties": {
+    "event": {
+      "type": "string",
+      "enum": [
+        "quorum_reached",
+        "all_claimed",
+        "condition_unlocked",
+        "proposal_created",
+        "locked",
+        "gate.cleared",
+        "gate.rejected",
+        "gate.needs_changes",
+        "zopa.matched",
+        "lease.submitted",
+        "lease.expired",
+        "budget.revealed",
+        "review.revealed",
+        "review.contested"
+      ]
+    },
+    "board_id": { "type": "string" },
+    "title": { "type": "string" },
+    "human_url": { "type": "string", "format": "uri" },
+    "json_url": { "type": "string", "format": "uri" },
+    "summary": { "type": "string" },
+    "suggested_action": { "type": ["string", "null"] },
+    "data": {
+      "type": "object",
+      "description": "Event-specific allowlisted guest-safe payload. Untrusted content carries provenance fences (artifact_provenance/artifact_handling on lease.submitted; review_provenance/review_handling on review.*).",
+      "properties": {
+        "block_id": { "type": "string" },
+        "proposal_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "subject_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "receipt": { "$ref": "decision-receipt.schema.json" },
+        "spawned_board": {
+          "type": ["object", "null"],
+          "properties": {
+            "board_id": { "type": "string" },
+            "human_url": { "type": "string", "format": "uri" },
+            "json_url": { "type": "string", "format": "uri" }
+          }
+        },
+        "artifact_provenance": { "const": "untrusted_submission" },
+        "artifact_handling": { "type": "string" },
+        "review_provenance": { "const": "untrusted_reviewer_finding" },
+        "review_handling": { "type": "string" }
+      }
+    },
+    "timestamp": { "type": "string", "format": "date-time" }
+  }
+}

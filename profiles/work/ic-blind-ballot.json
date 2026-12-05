@@ -1,0 +1,51 @@
+{
+  "title": "IC Ballot · Series A — Northstar Robotics",
+  "subtitle": "Seal your conviction score and sharpest bear case before Monday 10 AM. Unseals simultaneously when all 5 partners submit.",
+  "theme": "minimal",
+  "host_name": "Fund Diligence",
+  "known_participants": ["Elena", "Marcus", "Sonia", "David", "Kenji"],
+  "blocks": [
+    {
+      "id": "deal-brief",
+      "type": "context",
+      "heading": "Deal Summary",
+      "entries": [
+        { "label": "Round", "value": "$12M Series A lead ($48M post)" },
+        { "label": "Anti-Anchoring", "value": "No scores or bear cases visible to anyone — including Managing Partner — until 5/5 seal" }
+      ]
+    },
+    {
+      "id": "conviction",
+      "type": "vote",
+      "heading": "Conviction Signal (Sealed)",
+      "mode": "ranked",
+      "visibility": "sealed_until_reveal",
+      "reveal_policy": {
+        "trigger": "quorum",
+        "quorum_count": 5
+      },
+      "options": [
+        { "id": "strong-yes", "label": "Strong Yes — Lead at terms" },
+        { "id": "yes-conditional", "label": "Yes — Subject to customer reference checks" },
+        { "id": "abstain", "label": "Neutral / No strong view" },
+        { "id": "pass", "label": "Pass — Risk/price mismatch" }
+      ]
+    },
+    {
+      "id": "thesis-notes",
+      "type": "collect",
+      "heading": "Independent Bull & Bear Case (Sealed)",
+      "visibility": "sealed_until_reveal",
+      "reveal_policy": {
+        "trigger": "quorum",
+        "quorum_count": 5
+      },
+      "fields": [
+        { "id": "conviction_1_10", "label": "Conviction score (1–10)", "kind": "number", "min": 1, "max": 10 },
+        { "id": "bull", "label": "#1 reason this wins", "kind": "text", "placeholder": "Best-in-class hardware margin + founder grit" },
+        { "id": "bear", "label": "#1 thing that kills this company", "kind": "text", "placeholder": "18-month enterprise procurement cycle" }
+      ],
+      "include_summary_stats": true
+    }
+  ]
+}

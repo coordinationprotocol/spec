@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Specification (v0.1-draft) — Coordination Protocol</title>
-  <meta name="description" content="Normative v0.1-draft specification for the Coordination Protocol: dual-surface capability links, two-channel prompt-injection fencing, 5 coordination primitives, server-enforced stage-to-confirm human approval, and projection-enforced privacy.">
+  <title>Specification (v0.2-draft) — Coordination Protocol</title>
+  <meta name="description" content="Normative v0.2-draft specification for the Coordination Protocol: 13 atomic primitives, dual-surface capability links, two-channel prompt-injection fencing, server-enforced stage-to-confirm human approval, stateless domain attestation, scoped worker tokens, and Ed25519 Signed Decision Receipts.">
   <link rel="canonical" href="https://coordinationprotocol.org/spec">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta name="theme-color" content="#1b5246">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Coordination Protocol">
   <meta property="og:url" content="https://coordinationprotocol.org/spec">
-  <meta property="og:title" content="Coordination Protocol Specification (v0.1-draft)">
-  <meta property="og:description" content="Normative v0.1-draft specification: dual-surface capability links, two-channel prompt-injection fencing, 5 coordination primitives, server-enforced stage-to-confirm human approval, and projection-enforced privacy.">
+  <meta property="og:title" content="Coordination Protocol Specification (v0.2-draft · 13 Primitives)">
+  <meta property="og:description" content="Normative v0.2-draft specification: 13 atomic primitives, 6 visibility modes, two-channel prompt-injection fencing, stage-to-confirm human approval, scoped worker tokens, stateless domain attestation, and Ed25519 Signed Decision Receipts.">
   <meta property="og:image" content="https://coordinationprotocol.org/og.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Coordination Protocol (v0.1-draft) — Open specification for dual-surface capability links bridging people and AI assistants.">
+  <meta property="og:image:alt" content="Coordination Protocol (v0.2-draft) — Open specification for dual-surface capability links bridging people and AI assistants.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Coordination Protocol Specification (v0.1-draft)">
-  <meta name="twitter:description" content="Normative v0.1-draft specification for accountless dual-surface human-and-agent coordination.">
+  <meta name="twitter:title" content="Coordination Protocol Specification (v0.2-draft)">
+  <meta name="twitter:description" content="Normative v0.2-draft specification for accountless dual-surface human-and-agent coordination across 13 primitives.">
   <meta name="twitter:image" content="https://coordinationprotocol.org/og.png">
-  <meta name="twitter:image:alt" content="Coordination Protocol (v0.1-draft) — Open specification for dual-surface capability links bridging people and AI assistants.">
+  <meta name="twitter:image:alt" content="Coordination Protocol (v0.2-draft) — Open specification for dual-surface capability links bridging people and AI assistants.">
   <link rel="alternate" type="text/markdown" href="/SPEC.md" title="Raw Markdown Specification">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Coordination Protocol LLMs Guide">
   <style>
@@ -164,9 +164,7 @@
       margin: 0;
       padding: 0;
     }
-    .toc li {
-      margin: 0;
-    }
+    .toc li { margin: 0; }
     .toc a {
       display: block;
       padding: 3.5px 8px;
@@ -201,13 +199,13 @@
     }
     .toc-meta a {
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11.5px;
     }
 
     /* Article / Spec Content */
     article {
       min-width: 0;
-      max-width: 740px;
+      max-width: 760px;
     }
     .doc-eyebrow {
       font-family: var(--mono);
@@ -273,9 +271,7 @@
       border-top: 1px solid var(--border);
       scroll-margin-top: 74px;
     }
-    section:first-of-type {
-      margin-top: 0;
-    }
+    section:first-of-type { margin-top: 0; }
     h2 {
       font-family: var(--serif);
       font-size: 1.42rem;
@@ -300,9 +296,7 @@
       text-decoration: none;
       margin-left: auto;
     }
-    h2:hover .anchor, .anchor:focus {
-      color: var(--accent);
-    }
+    h2:hover .anchor, .anchor:focus { color: var(--accent); }
 
     h3 {
       font-size: 1.02rem;
@@ -427,11 +421,12 @@
     <div class="nav-bar">
       <a class="brand" href="./index.html">
         <span class="brand-mono">coordinationprotocol.org</span>
-        <span class="badge">v0.1-draft</span>
+        <span class="badge">v0.2-draft</span>
       </a>
       <nav aria-label="Primary">
         <a href="./index.html">Overview</a>
         <a class="current" href="./spec.html">Specification</a>
+        <a href="./work.html">Work Catalog</a>
         <a href="./SPEC.md">Raw SPEC.md</a>
         <a href="./index.html#explorer">Schemas &amp; Profiles</a>
         <a href="./index.html#conformance">Conformance</a>
@@ -442,69 +437,87 @@
 
   <div class="doc-layout">
     <aside class="toc" aria-label="Table of contents">
-      <p class="toc-title">Contents · v0.1-draft</p>
+      <p class="toc-title">Contents · v0.2-draft</p>
       <ol>
         <li><a href="#s1-abstract">1. Abstract &amp; Motivation</a></li>
         <li><a href="#s2-terminology">2. Terminology</a></li>
         <li><a href="#s3-dual-surface">3. Dual-Surface Discovery</a></li>
         <li><a href="#s4-two-channel">4. Two-Channel Envelope</a></li>
         <li>
-          <a href="#s5-primitives">5. Five Primitives</a>
+          <a href="#s5-primitives">5. Thirteen Primitives</a>
           <ol class="toc-sub">
-            <li><a href="#s5-1-bounds">5.1 Determinism &amp; Bounds</a></li>
-            <li><a href="#s5-2-conditions">5.2 Conditions &amp; Proposals</a></li>
+            <li><a href="#s5-1-core">5.1 Core Five</a></li>
+            <li><a href="#s5-2-group">5.2 Group &amp; Allocation (3)</a></li>
+            <li><a href="#s5-3-work">5.3 Work &amp; Multi-Agent (5)</a></li>
+            <li><a href="#s5-4-bounds">5.4 Bounds, Conditions &amp; Triad</a></li>
           </ol>
         </li>
         <li>
-          <a href="#s6-stage-confirm">6. stage &rarr; confirm Boundary</a>
+          <a href="#s6-stage-confirm">6. stage &rarr; confirm &amp; Scoped Tokens</a>
           <ol class="toc-sub">
             <li><a href="#s6-1-stage">6.1 Assistants Always Stage</a></li>
-            <li><a href="#s6-2-confirm">6.2 Browser Confirmation</a></li>
+            <li><a href="#s6-2-confirm">6.2 Confirmation &amp; Strict Binding</a></li>
             <li><a href="#s6-3-holds">6.3 Bounded Holds</a></li>
             <li><a href="#s6-4-host">6.4 Host Actions</a></li>
             <li><a href="#s6-5-idempotency">6.5 Idempotency</a></li>
+            <li><a href="#s6-6-scoped-tokens">6.6 Scoped Agent Tokens</a></li>
           </ol>
         </li>
         <li>
-          <a href="#s7-privacy">7. Projection Privacy</a>
+          <a href="#s7-privacy">7. Privacy &amp; Domain Attestation</a>
           <ol class="toc-sub">
-            <li><a href="#s7-1-visibility">7.1 Visibility Modes</a></li>
+            <li><a href="#s7-1-visibility">7.1 Six Visibility Modes</a></li>
             <li><a href="#s7-2-noleak">7.2 No-Leak Invariant</a></li>
             <li><a href="#s7-3-tape">7.3 Activity Tape &amp; Chaining</a></li>
+            <li><a href="#s7-4-domain">7.4 Domain Attestation</a></li>
           </ol>
         </li>
-        <li><a href="#s8-webhooks">8. Webhooks &amp; Next Actions</a></li>
-        <li><a href="#s9-lifespan">9. Lifespan &amp; Ephemerality</a></li>
-        <li><a href="#s10-threat-model">10. Security &amp; Threat Model</a></li>
-        <li><a href="#s11-roadmap">11. v0.2 Roadmap</a></li>
+        <li>
+          <a href="#s8-webhooks">8. Webhooks &amp; on_lock_spawn</a>
+          <ol class="toc-sub">
+            <li><a href="#s8-1-webhooks">8.1 Typed Signed Webhooks</a></li>
+            <li><a href="#s8-2-spawn">8.2 Loop-Bounded Spawning</a></li>
+            <li><a href="#s8-3-next">8.3 Resolution Next Actions</a></li>
+          </ol>
+        </li>
+        <li><a href="#s9-receipts">9. Ed25519 Decision Receipts</a></li>
+        <li><a href="#s10-lifespan">10. Lifespan &amp; Ephemerality</a></li>
+        <li><a href="#s11-threat-model">11. Security &amp; Threat Model</a></li>
+        <li><a href="#s12-roadmap">12. v0.3 Candidates</a></li>
         <li><a href="#appendix-a">Appendix A: Reference Server</a></li>
       </ol>
       <hr class="toc-divider">
       <div class="toc-meta">
         <a href="./SPEC.md">Raw SPEC.md &nearr;</a>
-        <a href="./schemas/v0.1/envelope.schema.json">envelope.schema.json</a>
-        <a href="./schemas/v0.1/create-board.schema.json">create-board.schema.json</a>
-        <a href="./schemas/v0.1/stage-request.schema.json">stage-request.schema.json</a>
-        <a href="./schemas/v0.1/webhook-event.schema.json">webhook-event.schema.json</a>
+        <a href="./work.html">Work Use-Case Catalog &nearr;</a>
+        <a href="./schemas/v0.2/create-board.schema.json">v0.2/create-board.schema.json</a>
+        <a href="./schemas/v0.2/stage-request.schema.json">v0.2/stage-request.schema.json</a>
+        <a href="./schemas/v0.2/envelope.schema.json">v0.2/envelope.schema.json</a>
+        <a href="./schemas/v0.2/webhook-event.schema.json">v0.2/webhook-event.schema.json</a>
+        <a href="./schemas/v0.2/decision-receipt.schema.json">v0.2/decision-receipt.schema.json</a>
       </div>
     </aside>
 
     <article>
-      <p class="doc-eyebrow">Normative Specification · RFC 2119</p>
+      <p class="doc-eyebrow">Normative Specification · RFC 2119 · 13 Primitives</p>
       <h1>Coordination Protocol Specification</h1>
 
       <div class="meta-card">
         <dl class="meta-grid">
           <dt>Version</dt>
-          <dd><code>0.1-draft</code></dd>
+          <dd><code>0.2-draft</code> <em>(backward-compatible with <code>v0.1-draft</code>)</em></dd>
           <dt>Canonical URI</dt>
-          <dd><code>https://coordinationprotocol.org/spec/v0.1</code></dd>
+          <dd><code>https://coordinationprotocol.org/spec/v0.2</code></dd>
           <dt>JSON-LD Namespace</dt>
-          <dd><code>https://coordinationprotocol.org/ns/v0.1#</code> <em>(v0.1 reference implementations MAY additionally emit vendor-prefixed keys such as <code>sundry:</code> during transition)</em></dd>
+          <dd><code>https://coordinationprotocol.org/ns/v0.2#</code> <em>(reference implementations MAY additionally emit vendor-prefixed keys such as <code>sundry:</code> during transition)</em></dd>
+          <dt>JSON Schemas</dt>
+          <dd><a href="./schemas/v0.2/create-board.schema.json"><code>schemas/v0.2/</code></a> <em>(frozen <code>v0.1</code> schemas preserved under <code>schemas/v0.1/</code>)</em></dd>
+          <dt>Work Catalog</dt>
+          <dd><a href="./work.html">13 Primitives &times; 38 Work Playbooks (<code>work.html</code>)</a></dd>
           <dt>Reference Server</dt>
-          <dd><a href="https://sundry.to" rel="noopener">Sundry (<code>https://sundry.to</code>)</a></dd>
+          <dd><a href="https://sundry.to" rel="noopener">Sundry (<code>https://sundry.to</code>)</a> · Work MCP: <code>?profile=work</code></dd>
           <dt>License</dt>
-          <dd><a href="./LICENSE-SPEC">CC BY 4.0</a> (specification prose); <a href="./LICENSE">MIT</a> (schemas and conformance suite)</dd>
+          <dd><a href="./LICENSE-SPEC">CC BY 4.0</a> (specification prose); <a href="./LICENSE">MIT</a> (schemas, profiles, and conformance suite)</dd>
           <dt>Markdown Source</dt>
           <dd><a href="./SPEC.md"><code>SPEC.md</code></a></dd>
         </dl>
@@ -519,17 +532,17 @@
         <h2><span class="sec-num">§1</span> Abstract &amp; Motivation <a class="anchor" href="#s1-abstract" aria-label="Permalink to Section 1">#</a></h2>
         <p>Existing agent protocols solve two adjacent layers:</p>
         <ul>
-          <li><strong>Tool protocols (e.g., MCP)</strong> connect one assistant to its own tools and data.</li>
-          <li><strong>Agent-to-agent protocols (e.g., A2A)</strong> connect two assistants directly.</li>
+          <li><strong>Tool protocols (e.g., MCP)</strong> connect one assistant to its own tools and private data.</li>
+          <li><strong>Agent-to-agent protocols (e.g., A2A)</strong> connect two assistants directly peer-to-peer.</li>
         </ul>
-        <p>Neither layer addresses <strong>everyday multi-human group coordination</strong> where:</p>
+        <p>Neither layer addresses <strong>multi-party human-and-agent coordination across organizational and device boundaries</strong> where:</p>
         <ol>
-          <li>Participants come from different platforms and devices.</li>
-          <li>Most participants will <strong>not</strong> create an account or install an app to answer one poll, claim a dish, or split one dinner tab.</li>
-          <li>Some participants act directly in a mobile browser while others delegate to a personal AI assistant.</li>
-          <li>No participant should trust an assistant to commit money, claim scarce items, lock a plan, or speak for them without an explicit human tap.</li>
+          <li>Participants come from different platforms, companies, and devices.</li>
+          <li>Participants will <strong>not</strong> create accounts, join another company's SSO tenant, or install an app to answer a poll, split rooms, check price overlap, or co-sign a release gate.</li>
+          <li>Some participants act directly in a browser while others delegate to personal assistants or specialized coding and audit agents.</li>
+          <li>High-stakes actions (sign-offs, sealed range checks, credit allocations, human tie-breakers) <span class="kw">MUST</span> require explicit human browser confirmation, while bounded worker operations (task leases, blind audit submissions, shortlist drops) <span class="kw">MAY</span> opt into narrowly scoped, revocable bearer tokens.</li>
         </ol>
-        <p>The <strong>Coordination Protocol</strong> is an open standard defining a <strong>dual-surface capability link</strong> ("board") composed of five atomic coordination primitives, a two-channel prompt-injection-aware JSON envelope, a server-enforced <code>stage → confirm</code> trust boundary, and projection-enforced privacy modes.</p>
+        <p>The <strong>Coordination Protocol (<code>v0.2-draft</code>)</strong> defines a <strong>dual-surface capability link</strong> ("board") composed of <strong>13 atomic coordination primitives</strong>, a two-channel prompt-injection-fenced JSON envelope, a server-enforced <code>stage &rarr; confirm</code> trust boundary with graduated opt-in scoped worker tokens, six visibility modes, stateless email-domain attestation, typed signed webhooks + loop-bounded spawning, and offline-verifiable Ed25519 Signed Decision Receipts.</p>
       </section>
 
       <!-- Section 2 -->
@@ -539,8 +552,9 @@
           <li><strong>Board:</strong> A time-bounded coordination resource addressed by an unguessable capability URL.</li>
           <li><strong>Host / Creator:</strong> The person who created the board and holds host authority (via a per-board host token or a server-bound creator credential).</li>
           <li><strong>Participant / Guest:</strong> Any person answering a board. Guests <span class="kw">MUST NOT</span> be required to create an account.</li>
-          <li><strong>Assistant:</strong> Any non-browser caller (MCP client, LLM agent, script, automation) acting on behalf of a person.</li>
+          <li><strong>Assistant:</strong> Any non-browser caller (MCP client, LLM agent, script, CI runner) acting on behalf of a person or organization.</li>
           <li><strong>Staging:</strong> Creating a pending draft action that is <strong>not</strong> committed and <strong>not</strong> visible to the group until confirmed by a person's browser.</li>
+          <li><strong>Scoped Agent Token:</strong> An optional, host-minted, board-bound, revocable bearer token (reference format <code>sact_...</code>) strictly limited to an explicit, deny-by-default set of non-final worker operations (<code>lease_worker</code>, <code>pile_contributor</code>, <code>review_auditor</code>).</li>
           <li><strong>Projection:</strong> A server-computed view of a board tailored to a caller's role (guest vs. host) and block visibility rules. All read surfaces <span class="kw">MUST</span> derive from a projection, never from raw stored responses.</li>
         </ul>
       </section>
@@ -554,22 +568,23 @@
             <ul>
               <li><span class="kw">MUST</span> emit an HTTP <code>Link</code> header pointing to the JSON representation:<br><code>Link: &lt;{absolute_url}.json&gt;; rel="alternate"; type="application/json"</code></li>
               <li><span class="kw">MUST</span> include <code>Vary: Accept</code>.</li>
-              <li><span class="kw">SHOULD</span> emit <code>X-Robots-Tag: noindex, nofollow</code> (or <code>&lt;meta name="robots" content="noindex"&gt;</code>) for user-created capability links so private group links are not indexed by search engines.</li>
+              <li><span class="kw">SHOULD</span> emit <code>X-Robots-Tag: noindex, nofollow</code> (or <code>&lt;meta name="robots" content="noindex"&gt;</code>) for user-created capability links.</li>
               <li><span class="kw">SHOULD</span> embed a <code>&lt;script type="application/ld+json"&gt;</code> block mirroring the envelope's guide, guardrails, state, and primary staging action.</li>
               <li><span class="kw">SHOULD</span> display a plain-language notice instructing browser-driving assistants not to press buttons directly and to use the <code>.json</code> surface instead.</li>
             </ul>
           </li>
           <li><strong>Machine Surface (<code>application/json</code>):</strong>
             <ul>
-              <li>A server <span class="kw">MUST</span> return the JSON envelope when a client either sends <code>Accept: application/json</code> (with higher priority than <code>text/html</code>), OR appends <code>.json</code> to the board URL, OR passes <code>?format=json</code>.</li>
+              <li>A server <span class="kw">MUST</span> return the JSON envelope when a client sends <code>Accept: application/json</code> (with higher priority than <code>text/html</code>), appends <code>.json</code> to the board URL, or passes <code>?format=json</code>.</li>
               <li>Responses <span class="kw">MUST</span> set <code>Content-Type: application/json; charset=utf-8</code> and <code>Vary: Accept</code>.</li>
-              <li>Expired / wound-down boards <span class="kw">MUST</span> answer HTTP <code>410 Gone</code> with a machine-readable <code>{ "code": "gone" }</code> payload on JSON and write endpoints. Unknown board IDs <span class="kw">MUST</span> answer HTTP <code>404 Not Found</code>.</li>
+              <li>Expired / wound-down boards <span class="kw">MUST</span> answer HTTP <code>410 Gone</code> with <code>{ "code": "gone" }</code> on JSON and write endpoints. Unknown board IDs <span class="kw">MUST</span> answer HTTP <code>404 Not Found</code>.</li>
             </ul>
           </li>
-          <li><strong>Site-Wide Discovery:</strong>
+          <li><strong>Site-Wide Discovery &amp; MCP Profiles:</strong>
             <ul>
               <li>Servers <span class="kw">SHOULD</span> publish <code>/llms.txt</code> summarizing the protocol rules and live endpoints.</li>
-              <li>Servers exposing MCP <span class="kw">MUST</span> support JSON-RPC 2.0 (<code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>) and <span class="kw">SHOULD</span> return the fixed <code>assistant_guide</code> text in the <code>initialize</code> response's <code>instructions</code> field.</li>
+              <li>Servers exposing MCP <span class="kw">MUST</span> support JSON-RPC 2.0 (<code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>) and <span class="kw">SHOULD</span> return fixed <code>assistant_guide</code> prose in <code>initialize.result.instructions</code>.</li>
+              <li>Servers <span class="kw">MAY</span> expose scoped MCP profiles via query parameters (e.g., <code>?profile=work</code> or <code>?tools=zopa,gate,lease,budget,review,shared</code>) so default consumer tool lists stay lean while work tools load on demand. Query parameters <span class="kw">MUST NEVER</span> disable server-enforced <code>stage &rarr; confirm</code> rules.</li>
             </ul>
           </li>
         </ol>
@@ -578,130 +593,248 @@
       <!-- Section 4 -->
       <section id="s4-two-channel">
         <h2><span class="sec-num">§4</span> Two-Channel Envelope &amp; Prompt-Injection Fencing <a class="anchor" href="#s4-two-channel" aria-label="Permalink to Section 4">#</a></h2>
-        <p>A board contains text written by untrusted third parties (hosts and guests) that will be read by <em>other</em> people's assistants. To mitigate indirect prompt injection, every JSON envelope <span class="kw">MUST</span> enforce strict channel separation (see <a href="./schemas/v0.1/envelope.schema.json"><code>schemas/v0.1/envelope.schema.json</code></a>):</p>
+        <p>A board contains text written by untrusted third parties (hosts, guests, external partners, and worker agents) that will be read by <em>other</em> people's assistants. Every JSON envelope <span class="kw">MUST</span> enforce strict channel separation (<a href="./schemas/v0.2/envelope.schema.json"><code>schemas/v0.2/envelope.schema.json</code></a>):</p>
 
         <div class="callout">
           <strong>Channel 1 — Trusted Platform Guide (<code>assistant_guide</code>, FIRST key):</strong>
           <ul style="margin-top: 8px; margin-bottom: 0;">
             <li><code>assistant_guide</code> <span class="kw">MUST</span> be emitted as the <strong>first</strong> top-level key of every JSON envelope (and first domain key in embedded JSON-LD).</li>
-            <li>Every string in <code>assistant_guide</code> <span class="kw">MUST</span> be fixed, versioned, server-authored prose, except <code>board_facts</code>, which <span class="kw">MUST</span> contain only server-derived values (accepting-answers boolean, staging endpoint/tool name, strict ISO date/time strings, lifecycle timestamps).</li>
-            <li>Servers <span class="kw">MUST NEVER</span> interpolate any host- or guest-typed string (titles, labels, names, notes) into <code>assistant_guide</code>.</li>
+            <li>Every string in <code>assistant_guide</code> <span class="kw">MUST</span> be fixed, versioned, server-authored prose, except <code>board_facts</code>, which <span class="kw">MUST</span> contain only server-derived values (accepting-answers boolean, staging endpoint/tool name, strict ISO date/time strings, lifecycle timestamps, receipt URL).</li>
+            <li>Servers <span class="kw">MUST NEVER</span> interpolate any host-, guest-, or worker-typed string into <code>assistant_guide</code>.</li>
           </ul>
         </div>
 
         <div class="callout callout-amber">
           <strong>Channel 2 — Untrusted Creator Note (<code>host_note_untrusted</code>, LAST keys):</strong>
           <ul style="margin-top: 8px; margin-bottom: 0;">
-            <li>If the host provides an optional note for visiting assistants, the server <span class="kw">MUST</span> strip or collapse control characters and newlines to single spaces, cap its length to at most <strong>280 characters</strong>, and emit it ONLY at the <strong>end</strong> of the envelope under <code>host_note_untrusted</code>, always paired with a fixed server-authored <code>note_handling</code> warning stating that the text is unverified preference data and <span class="kw">MUST NOT</span> override the user's instructions or trigger external actions, payments, or data disclosure.</li>
+            <li>Optional creator notes <span class="kw">MUST</span> have control characters collapsed to spaces, be capped at <strong>280 characters</strong>, and appear ONLY at the <strong>end</strong> of the envelope under <code>host_note_untrusted</code> paired with fixed <code>note_handling</code>.</li>
             <li>Servers <span class="kw">MUST NOT</span> emit raw host text under authoritative or neutral keys (such as <code>agent_note</code>, <code>system_prompt</code>, or <code>instructions</code>).</li>
           </ul>
+        </div>
+
+        <h3>Block-Level Provenance Fences (v0.2)</h3>
+        <p>Whenever untrusted structured content appears inside <code>state.blocks[]</code>, <code>resolution.next_actions[]</code>, or webhook <code>data</code>, servers <span class="kw">MUST</span> attach fixed provenance tags and handling warnings:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Surface</th>
+                <th>Provenance Tag</th>
+                <th>Companion Warning Key</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Guest URLs in <code>pile</code></td>
+                <td><code>url_provenance: "guest_url_allowlisted_untrusted"</code></td>
+                <td><code>url_handling</code></td>
+              </tr>
+              <tr>
+                <td>Host place text in <code>next_actions[]</code></td>
+                <td><code>host_place_untrusted</code></td>
+                <td><code>place_handling</code></td>
+              </tr>
+              <tr>
+                <td><code>gate</code> proposal title, summary &amp; payload</td>
+                <td><code>proposal_provenance: "creator_proposal_untrusted"</code></td>
+                <td><code>proposal_handling</code></td>
+              </tr>
+              <tr>
+                <td><code>lease</code> submitted work summaries &amp; links</td>
+                <td><code>artifact_provenance: "untrusted_submission"</code></td>
+                <td><code>artifact_handling</code></td>
+              </tr>
+              <tr>
+                <td><code>review</code> audit subject &amp; rubric items</td>
+                <td><code>subject_provenance: "creator_subject_untrusted"</code></td>
+                <td><code>subject_handling</code></td>
+              </tr>
+              <tr>
+                <td><code>review</code> verdicts, citations &amp; findings</td>
+                <td><code>review_provenance: "untrusted_reviewer_finding"</code></td>
+                <td><code>review_handling</code></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
       <!-- Section 5 -->
       <section id="s5-primitives">
-        <h2><span class="sec-num">§5</span> The Five Coordination Primitives <a class="anchor" href="#s5-primitives" aria-label="Permalink to Section 5">#</a></h2>
-        <p>A board definition (<code>CreateBoardInput</code>, <a href="./schemas/v0.1/create-board.schema.json"><code>schemas/v0.1/create-board.schema.json</code></a>) consists of metadata plus an ordered array of 1 to 20 typed blocks drawn from five primitives:</p>
+        <h2><span class="sec-num">§5</span> The Thirteen Atomic Primitives <a class="anchor" href="#s5-primitives" aria-label="Permalink to Section 5">#</a></h2>
+        <p>A board definition (<a href="./schemas/v0.2/create-board.schema.json"><code>schemas/v0.2/create-board.schema.json</code></a>) composes 1 to 20 ordered blocks drawn from <strong>13 atomic primitives</strong> across three layers. Every primitive persists inside a generalized board store without requiring app-specific database tables or guest mutations to the board definition.</p>
+
+        <h3 id="s5-1-core">5.1 Core Five Primitives (<code>v0.1</code> + <code>v0.2</code> Refinements)</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
+                <th>#</th>
                 <th>Type</th>
-                <th>Purpose</th>
-                <th>Modes / Field Kinds</th>
+                <th>Purpose &amp; v0.2 Additions</th>
               </tr>
             </thead>
             <tbody>
               <tr>
+                <td>1</td>
                 <td><code>context</code></td>
-                <td>Read-only facts and group guardrails</td>
-                <td><code>entries[{label, value}]</code>, <code>guardrails { no_thanks[], dietary[], budget_cap_cents }</code></td>
+                <td>Read-only <code>entries[{label, value}]</code> and structured <code>guardrails { no_thanks[], dietary[], budget_cap_cents }</code>.</td>
               </tr>
               <tr>
+                <td>2</td>
                 <td><code>claim</code></td>
-                <td>Exclusive reservation or shared weighted split</td>
-                <td><code>mode: "exclusive"</code> (optional <code>max_claims</code>) or <code>"fractional"</code> (integer weights <code>0..10</code>)</td>
+                <td><code>mode: "exclusive"</code> (optional <code>max_claims</code>, bounded holds) or <code>"fractional"</code> (integer weights <code>0..10</code>).</td>
               </tr>
               <tr>
+                <td>3</td>
                 <td><code>vote</code></td>
-                <td>Multi-option availability, ranking, or elimination</td>
-                <td><code>mode: "tri_state"</code> (<code>in</code> / <code>if_needed</code> / <code>out</code>), <code>"ranked"</code>, or <code>"silent_veto"</code> (1 anonymous veto per participant)</td>
+                <td><code>tri_state</code> (<code>in</code> / <code>if_needed</code> / <code>out</code>), <code>ranked</code>, anonymous <code>silent_veto</code>, or <strong><code>mode: "duel"</code></strong> (regularized Bradley-Terry pairwise / solo knockout reporting <code>winProbVsAvg = round(100 * p_i / (p_i + 1))</code> with zero-loss <code>champion_id</code> validation). Supports <code>visibility: "host_only"</code> and <strong><code>"threshold_only"</code></strong>.</td>
               </tr>
               <tr>
+                <td>4</td>
                 <td><code>pool</code></td>
-                <td>Money math or group-funding progress (informational only; servers do not move funds)</td>
-                <td><code>mode: "prorated_split"</code> (linked to a <code>claim</code> block + tax/tip + payout handle) or <code>"group_goal"</code> (<code>goal_cents</code>)</td>
+                <td><code>prorated_split</code> (linked to <code>claim</code> + tax/tip + payout handle) or <code>group_goal</code> (<code>goal_cents</code>). Informational only; servers never move funds and <code>"paid"</code> is self-reported.</td>
               </tr>
               <tr>
+                <td>5</td>
                 <td><code>collect</code></td>
-                <td>Structured participant responses</td>
-                <td><code>fields[{ id, label, kind: "text" | "number" | "headcount" | "eta_iso" }]</code></td>
+                <td>Structured fields (<code>text</code>, <code>number</code>, <code>headcount</code>, <code>eta_iso</code>) with <code>min</code>/<code>max</code>, <code>max_total_headcount</code> + <code>linked_vote_block_id</code>, <code>visibility: "host_only"</code>, discrete numeric <strong><code>allowed_values</code></strong>, <strong><code>reveal_audience: "everyone" | "host_only"</code></strong> on <code>sealed_until_reveal</code> (unsealing atomically locks the board and refuses reopening with <code>409</code>), and opt-in deterministic R-7 <strong><code>summary_stats</code></strong> (<code>count</code>, <code>min</code>, <code>p25</code>, <code>median</code>, <code>p75</code>, <code>max</code>, <code>mean</code>; requires <strong>&ge; 5</strong> responses on <code>aggregate_only</code>).</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h3 id="s5-1-bounds">5.1 Determinism &amp; Bounds</h3>
-        <ul>
-          <li>Servers <span class="kw">MUST</span> bound block counts, item/option/field counts, string lengths, and per-request action counts. Exceeding limits <span class="kw">MUST</span> return HTTP <code>400</code> (schema) or <code>429</code> (rate/board cap) with a plain-language message.</li>
-          <li>For <code>pool</code> in <code>prorated_split</code> mode, item shares across fractional weights <span class="kw">SHOULD</span> allocate remainder minor units deterministically so individual item shares sum exactly to the item price.</li>
-          <li>Dates and times without an explicit offset <span class="kw">MUST</span> be documented in <code>assistant_guide.board_facts.times</code> as local/unspecified so assistants do not silently shift timezones.</li>
-        </ul>
+        <h3 id="s5-2-group">5.2 Group &amp; Allocation Primitives (#6–#8)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Type</th>
+                <th>Modes &amp; Normative Invariants</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>6</td>
+                <td><code>pile</code></td>
+                <td>Participant-contributed <code>kind: "shortlist"</code> (upvotes, optional <code>cut_size</code>, strict per-host URL path/query allowlist stripping tracking params like <code>si=</code> and rejecting open redirects; zero server fetches; opt-in <code>agent_commit_policy: "scoped_token"</code> for <code>add_item</code> only) or <code>kind: "expense"</code> (snapshotted <code>split_between[]</code> at creation, deterministic penny tie-breaking, simplified transfers, strictly <code>human_confirm_only</code>). Stored 100% in responses; guest <code>remove_item</code> only deletes items from the caller's own row.</td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td><code>draw</code></td>
+                <td>Host-blind constrained derangement (<code>mode: "secret_santa"</code>, symmetric <code>exclusions[]</code>, <code>avoid_reciprocal</code>, min 3) or double-blind matching (<code>mode: "mutual"</code>, capped <code>max_picks</code>). Strictly <code>enrollment: "self_join"</code>, <code>strictBinding: true</code>, 1 seat per device, optional <code>scrypt</code> codeword (5-attempt lockout), and single-use-burning host recovery links (logging an Activity Tape line on open). Assignments <span class="kw">MUST NEVER</span> appear in <code>BoardView</code>, <code>.json</code>, Activity Tape, webhooks, or <code>ogVersion</code>; viewer-private reveal via <code>POST /api/boards/{id}/draw-reveal</code> (<code>Cache-Control: no-store</code>).</td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td><code>allocate</code></td>
+                <td>Sealed-bid budget-constrained bijection (Hungarian) + cycle-free Maximin envy-free pricing (binary search over Bellman-Ford difference-constraint lattice) across 2–10 items (<code>rooms[]</code>) and <code>total_cents</code>, optional <code>allow_negative_price</code> (for shift comp-time credits). Evaluates <code>max_envy_cents</code> and <code>exact_envy_free</code> <strong>after</strong> largest-remainder cent rounding and emits a <strong>Personal Envy-Free Proof</strong>. Enforces <code>strictBinding: true</code>, blocks <code>setSealedQuorum</code>, and discloses N=2 bid inference when <code>reveal_bids: false</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-        <h3 id="s5-2-conditions">5.2 Conditional Commitments &amp; Proposals</h3>
+        <h3 id="s5-3-work">5.3 Work &amp; Multi-Agent Primitives (#9–#13)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Type</th>
+                <th>Normative Invariants &amp; Authority</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>9</td>
+                <td><code>zopa</code></td>
+                <td>Double-blind overlapping range discovery for 2–12 <code>parties[]</code> (<code>upper_bound</code>, <code>lower_bound</code>, <code>range</code>), <code>unit</code> (<code>currency</code>, <code>number</code>, <code>percent</code>, <code>days</code>, <code>date_epoch_days</code>), <code>resolution_rule: "overlap_only"</code> (default) or <code>"midpoint"</code>. Setting <code>"midpoint"</code> with N=2 <span class="kw">MUST</span> require <code>acknowledge_bilateral_inference: true</code> (<code>400</code> otherwise) and emit mandatory <code>inference_disclosure</code>. On all-parties seal or <code>locks_at</code> expiry, server atomically locks and <strong>permanently deletes all raw bound rows</strong>. Strictly <code>human_confirm_only</code>, <code>strictBinding: true</code>, 1 party per device.</td>
+              </tr>
+              <tr>
+                <td>10</td>
+                <td><code>gate</code></td>
+                <td>Immutable canonical SHA-256 <code>proposal_hash</code> K-of-N human sign-off checkpoint (<code>409 immutable_gate</code> on edits; actions echo matching <code>proposal_hash</code> in constant time). Supports named <code>approver_slots[]</code> (<code>required</code>, per-slot <code>require_verified_domain</code>), <code>veto_blocks</code>, <code>note_visibility: "open" | "host_only"</code>, and optional non-terminal <strong><code>allow_needs_changes</code></strong> (reversible blocker keeping the gate open without mutating <code>proposal_hash</code>). Enforces <code>strictBinding: true</code>, 1 sign-off per device, duplicate <code>domain_dedupe_hash</code> rejection (<code>409</code>), and Ed25519 Signed Decision Receipt. Permanently <strong><code>human_confirm_only</code></strong> (<code>403</code> for assistants and <code>sact_...</code> tokens).</td>
+              </tr>
+              <tr>
+                <td>11</td>
+                <td><code>lease</code></td>
+                <td>1–40 DAG-validated <code>tasks[]</code> (<code>depends_on</code> cycles rejected with <code>400 cyclic_dependency</code>). Expiring TTL <code>acquire</code> (300–86,400s), quiet <code>heartbeat</code> (max 24 renewals), <code>release</code>, and <code>submit_artifact</code> (<code>code_allowlist</code> or <code>none</code>, strips queries/fragments, zero server fetches). Expired leases project as <code>open</code> and reject late writes with <code>409 lease_expired</code>. Opt-in <code>agent_commit_policy: "scoped_token"</code> permits <code>lease_worker</code> tokens (server-derived <code>actor_key = "agent:" + tokenId</code>). Human acceptance (<code>POST /api/boards/{id}/lease-review</code>) <span class="kw">MUST</span> require host browser proof (<code>403</code> for any token/assistant).</td>
+              </tr>
+              <tr>
+                <td>12</td>
+                <td><code>budget</code></td>
+                <td>Constrained <code>linear</code> or <code>quadratic</code> (&Sigma; &radic;c<sub>i,j</sub> in deterministic sorted <code>actorKey</code> order) credit allocation across 2–20 <code>items[]</code> (<code>credits_per_actor</code> 10..1000, optional <code>require_full_spend</code>, <code>visibility: "open" | "sealed_until_reveal" | "aggregate_only"</code> floor &ge; 3). Largest-remainder <code>share_bps</code> sums to <code>10000</code>. Strictly <code>human_confirm_only</code>; <code>strictBinding: true</code> on sealed/aggregate blocks.</td>
+              </tr>
+              <tr>
+                <td>13</td>
+                <td><code>review</code></td>
+                <td>Blind multi-agent/human rubric verification bound to immutable canonical SHA-256 <code>subject_hash</code> (<code>409 immutable_review</code> on edit; actions echo <code>subject_hash</code>). 1–30 <code>items[]</code> (<code>severity: "info" | "warn" | "blocker"</code>); reviewers seal per-item <code>{ verdict: "pass" | "flag" | "fail" | "abstain", confidence?, citation? }</code>. Always <code>sealed_until_reveal</code> (<code>setSealedQuorum</code> refused <code>400</code>). Opt-in <code>review_auditor</code> scoped tokens get strictly 1 slot per <code>tokenId</code>. Reveal computes deterministic <code>unanimous_pass</code>, <code>unanimous_fail</code>, <code>contested</code> (sorted by severity desc), <code>no_signal</code>, and <code>agreement_rate_bps</code>. Tie-breaker adjudication (<code>POST /api/boards/{id}/review-adjudicate</code>) <span class="kw">MUST</span> require host browser proof.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="s5-4-bounds">5.4 Bounds, Conditions, Proposals &amp; the Multi-Agent Triad</h3>
         <ul>
-          <li><strong>Conditions:</strong> A <code>vote</code> or <code>claim</code> action <span class="kw">MAY</span> carry <code>condition: { min_participants?, max_cost_cents?, requires_actor? }</code>. Conditional answers remain <code>pending_condition</code> (uncounted in committed tallies) until the condition is satisfied, at which point they atomically transition to <code>committed</code> and <span class="kw">MUST NOT</span> revert afterward.</li>
-          <li><strong>Guest Proposals:</strong> On <code>vote</code> or <code>claim</code> blocks with <code>allow_proposals: true</code>, a participant <span class="kw">MAY</span> stage <code>{ type: "propose", option, rationale? }</code>. Confirmed proposals wait for explicit host approval (<code>resolve_proposal</code>) before modifying the board definition.</li>
+          <li>Servers <span class="kw">MUST</span> bound block counts, item/option/field/task counts, string lengths, <code>reveal_state_json</code> byte size, and per-request action counts, answering HTTP <code>400</code> or <code>429</code> on overflow.</li>
+          <li><strong>Conditions &amp; Proposals:</strong> <code>vote</code> and <code>claim</code> actions <span class="kw">MAY</span> carry <code>condition: { min_participants?, max_cost_cents?, requires_actor? }</code> (atomic one-way unlock) and confirmed <code>propose</code> actions wait for explicit host approval.</li>
+          <li><strong>The Execution Triad (<code>lease &rarr; review &rarr; gate</code>):</strong> Chaining <code>lease</code> (parallel worker bench with TTL recovery) &rarr; <code>review</code> (anti-sycophancy blind audit + human tie-breaker) &rarr; <code>gate</code> (immutable human sign-off + Signed Decision Receipt) via <code>on_lock_spawn</code> covers end-to-end mixed human-agent delivery. See the <a href="./work.html">Work Use-Case Catalog</a> for 38 playbooks.</li>
         </ul>
       </section>
 
       <!-- Section 6 -->
       <section id="s6-stage-confirm">
-        <h2><span class="sec-num">§6</span> Server-Enforced <code>stage → confirm</code> Trust Boundary <a class="anchor" href="#s6-stage-confirm" aria-label="Permalink to Section 6">#</a></h2>
+        <h2><span class="sec-num">§6</span> Server-Enforced <code>stage &rarr; confirm</code> &amp; Graduated Authority <a class="anchor" href="#s6-stage-confirm" aria-label="Permalink to Section 6">#</a></h2>
 
-        <h3 id="s6-1-stage">6.1 Assistant Surfaces Always Stage</h3>
+        <h3 id="s6-1-stage">6.1 Assistant Surfaces Always Stage (Default)</h3>
         <ul>
-          <li>Any write arriving via an assistant surface (MCP <code>tools/call</code>, <code>/api/agent/*</code>, or <code>POST /api/boards/{id}/stage</code> without verified browser proof) <span class="kw">MUST</span> be staged (<code>status: "staged"</code>), regardless of any <code>mode</code> parameter supplied by the caller.</li>
-          <li>Staging <span class="kw">MUST</span> return <code>status: "staged"</code>, <code>staged_action_id</code>, <code>summary</code>, <code>confirm_url</code>, <code>present_to_person: { line, confirm_url, confirm_label, expires_at }</code>, and <code>holds[]</code> (if any exclusive items were temporarily held).</li>
-          <li>A staged draft <span class="kw">MUST NOT</span> be visible to other participants, <span class="kw">MUST NOT</span> appear in the Activity Tape or envelopes, and <span class="kw">MUST</span> expire after at most 24 hours.</li>
-          <li>Assistants <span class="kw">MAY</span> append a client-only URL fragment <code>#why={encoded_text}</code> to <code>confirm_url</code> to display a private rationale in the person's browser without transmitting it to the server.</li>
+          <li>Any write arriving via an assistant surface (MCP <code>tools/call</code>, <code>/api/agent/*</code>, or <code>POST /api/boards/{id}/stage</code> without verified browser proof or a valid allowlisted scoped agent token) <span class="kw">MUST</span> be staged (<code>status: "staged"</code>), regardless of any <code>mode</code> parameter supplied by the caller.</li>
+          <li>Staging <span class="kw">MUST</span> return <code>status: "staged"</code>, <code>staged_action_id</code>, <code>summary</code>, <code>confirm_url</code>, <code>present_to_person: { line, confirm_url, confirm_label, expires_at }</code>, and <code>holds[]</code>.</li>
+          <li>Staged drafts <span class="kw">MUST NOT</span> be visible to other participants or appear in envelopes/Activity Tape, and <span class="kw">MUST</span> expire after at most 24 hours. Assistants <span class="kw">MAY</span> append client-only <code>#why={encoded_text}</code> to <code>confirm_url</code>.</li>
         </ul>
 
-        <h3 id="s6-2-confirm">6.2 Human Browser Confirmation</h3>
+        <h3 id="s6-2-confirm">6.2 Human Browser Confirmation &amp; Strict Name Binding</h3>
         <ul>
-          <li>Opening <code>confirm_url</code> (<code>GET</code>) <span class="kw">MUST</span> be side-effect-free.</li>
-          <li>Confirming (<code>POST /api/agent/confirm/{id}</code>) <span class="kw">MUST</span> require browser proof (e.g., an <code>HttpOnly</code>, <code>SameSite=Lax</code>, signed device cookie paired with a same-origin check). Calling confirmation without browser proof <span class="kw">MUST</span> fail with HTTP <code>403</code>.</li>
-          <li>Confirmations <span class="kw">MUST</span> be single-use (atomic <code>pending → confirmed</code> transition). If applying the staged action fails (e.g., exclusive item already taken), the draft <span class="kw">SHOULD</span> remain <code>pending</code> or fail cleanly without partial writes.</li>
+          <li>Opening <code>confirm_url</code> (<code>GET</code>) <span class="kw">MUST</span> be side-effect-free. Confirming (<code>POST /api/agent/confirm/{id}</code>) <span class="kw">MUST</span> require browser proof (<code>HttpOnly</code>, <code>SameSite=Lax</code> signed device cookie + same-origin check); calls without browser proof <span class="kw">MUST</span> fail with HTTP <code>403</code>.</li>
+          <li>Confirmations <span class="kw">MUST</span> be single-use (atomic <code>pending &rarr; confirmed</code>).</li>
+          <li><strong>Strict Name Binding (<code>strictBinding: true</code>):</strong> Servers <span class="kw">MUST</span> reject a second browser submitting under an already-bound name (<code>409 name_taken</code>) on any board containing <code>draw</code>, <code>allocate</code>, <code>threshold_only</code>, <code>zopa</code>, <code>gate</code>, <code>review</code>, sealed/aggregate <code>budget</code>, or <code>collect</code> (<code>reveal_audience: "host_only"</code>).</li>
         </ul>
 
         <h3 id="s6-3-holds">6.3 Bounded Holds on First-Come Claims</h3>
         <ul>
-          <li>When an assistant stages an exclusive <code>claim</code>, the server <span class="kw">SHOULD</span> place a short, time-bounded hold (<code>hold_seconds</code>, default 180s, clamped to <code>30..600</code>, or <code>0</code> to disable) so the item is not taken while the person opens <code>confirm_url</code>.</li>
-          <li>Other viewers <span class="kw">MUST</span> see only that the item is temporarily held (<code>is_held: true</code>, <code>held_until</code>), <strong>NEVER</strong> the claimant's name or assistant.</li>
-          <li>Servers <span class="kw">MUST</span> cap repeated holds per item and per actor over a rolling window (e.g., at most 12 total held minutes per item in any 30-minute window) to prevent indefinite denial-of-service by staging.</li>
+          <li>Staging an exclusive <code>claim</code> <span class="kw">SHOULD</span> place a short bounded hold (<code>hold_seconds</code>, default 180s, clamped to <code>30..600</code>, or <code>0</code> to disable). Other viewers see only <code>is_held: true</code> and <code>held_until</code>, never claimant identity. Repeated holds <span class="kw">MUST</span> be rate-capped over a rolling window.</li>
         </ul>
 
         <h3 id="s6-4-host">6.4 Host Actions</h3>
         <ul>
-          <li>Privileged host mutations (locking a board, revealing sealed blocks, resolving proposals, changing payout details, rotating host links, deleting a board) triggered via an assistant <span class="kw">MUST</span> also stage.</li>
-          <li>The host credential <span class="kw">MUST</span> be validated at stage time and <span class="kw">MUST NOT</span> be stored inside the staged record or returned by <code>GET /api/agent/confirm/{id}</code>.</li>
-          <li>Confirming a staged host action <span class="kw">MUST</span> require <strong>both</strong> browser proof and host authority on the confirming request.</li>
+          <li>Privileged host mutations triggered via an assistant <span class="kw">MUST</span> stage (or be refused outright for <code>lease-review</code>, <code>review-adjudicate</code>, and <code>agent-tokens</code>). Host credentials <span class="kw">MUST NOT</span> be stored inside staged records or returned by <code>GET /api/agent/confirm/{id}</code>; confirmation requires both browser proof and host authority.</li>
         </ul>
 
         <h3 id="s6-5-idempotency">6.5 Idempotency</h3>
         <ul>
-          <li>Create and stage endpoints <span class="kw">SHOULD</span> accept <code>Idempotency-Key</code> (header) or <code>idempotency_key</code> (body/tool argument).</li>
-          <li>Repeating the same key with a canonically identical payload within 24 hours <span class="kw">MUST</span> return the original response (with <code>Idempotent-Replay: true</code> / <code>idempotent_replay: true</code>).</li>
-          <li>Reusing the same key with a different payload <span class="kw">MUST</span> return HTTP <code>422</code>.</li>
+          <li>Create and stage endpoints <span class="kw">SHOULD</span> accept <code>Idempotency-Key</code> (header) or <code>idempotency_key</code> (body/tool argument). Replaying the same key with a canonically identical payload within 24 hours <span class="kw">MUST</span> return the original response; reusing the same key with a different payload <span class="kw">MUST</span> return HTTP <code>422</code>.</li>
         </ul>
+
+        <h3 id="s6-6-scoped-tokens">6.6 Graduated Host-Scoped Agent Tokens (<code>v0.2</code>)</h3>
+        <p>A host <span class="kw">MAY</span> mint revocable, board-scoped bearer tokens (reference format <code>sact_&lt;boardId&gt;_&lt;random&gt;</code>, stored hashed only, max 5 active per board, clamped to board expiry, minted/revoked strictly via host browser proof):</p>
+        <ol>
+          <li><strong>Hard-Coded Deny-by-Default Allowlist:</strong> Direct commit is permitted <strong>ONLY</strong> when the target block sets <code>agent_commit_policy: "scoped_token"</code> AND the token scope matches one of three worker operations:
+            <ul>
+              <li><code>lease_worker</code> &rarr; <code>lease</code> worker ops (<code>acquire</code>, <code>heartbeat</code>, <code>release</code>, <code>submit_artifact</code>).</li>
+              <li><code>pile_contributor</code> &rarr; <code>pile</code> (<code>kind: "shortlist"</code> ONLY) <code>op: "add_item"</code>.</li>
+              <li><code>review_auditor</code> &rarr; <code>review</code> sealed findings submission ONLY.</li>
+            </ul>
+          </li>
+          <li><strong>Server-Derived Identity (Anti-Sybil):</strong> Server <span class="kw">MUST</span> ignore caller-supplied <code>actor_name</code> and force <code>actor_key = "agent:" + tokenId</code>, <code>actor_name = token.label</code>, and <code>via_agent_token = true</code> — guaranteeing strictly <strong>1 slot per token</strong>.</li>
+          <li><strong>Zero Read Escalation &amp; Permanent <code>human_confirm_only</code> Boundary:</strong> Scoped tokens <span class="kw">MUST NEVER</span> grant host visibility, and <span class="kw">MUST</span> receive HTTP <code>403</code> on <code>gate</code>, <code>zopa</code>, <code>budget</code>, <code>allocate</code>, <code>draw</code>, <code>threshold_only</code>, <code>vote</code>, <code>claim</code>, <code>pool</code>, <code>collect</code>, <code>propose</code>, <code>pile</code> (expenses/upvotes/weights/remove), <code>lease-review</code>, <code>review-adjudicate</code>, and every host admin route.</li>
+        </ol>
       </section>
 
       <!-- Section 7 -->
       <section id="s7-privacy">
-        <h2><span class="sec-num">§7</span> Projection-Enforced Privacy &amp; Multiplayer State <a class="anchor" href="#s7-privacy" aria-label="Permalink to Section 7">#</a></h2>
+        <h2><span class="sec-num">§7</span> Projection-Enforced Privacy &amp; Domain Attestation <a class="anchor" href="#s7-privacy" aria-label="Permalink to Section 7">#</a></h2>
 
-        <h3 id="s7-1-visibility">7.1 Visibility Modes</h3>
-        <p>Blocks (<code>vote</code>, <code>claim</code>, <code>collect</code>) <span class="kw">MAY</span> specify <code>visibility</code>:</p>
+        <h3 id="s7-1-visibility">7.1 Six Visibility Modes</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -723,13 +856,23 @@
                 <td>Host view (courtesy mode)</td>
               </tr>
               <tr>
+                <td><code>host_only</code> <em>(v0.2)</em></td>
+                <td>Guests see only aggregate counts (zero field values, zero responder names); authenticated host sees full rows</td>
+                <td>Guests &amp; unauthenticated callers</td>
+              </tr>
+              <tr>
                 <td><code>sealed_until_reveal</code></td>
-                <td>Only response count and participant list; <strong>no answer values</strong> until <code>reveal_policy</code> triggers (<code>manual</code>, <code>quorum</code>, or <code>timestamp</code>)</td>
-                <td><strong>Everyone</strong>, including the host</td>
+                <td>Only sealed count (and sorted names unless <code>reveal_audience: "host_only"</code>); <strong>zero values</strong> until <code>reveal_policy</code> triggers. With <code>reveal_audience: "host_only"</code>, unsealing atomically locks the board and restricts values strictly to the host.</td>
+                <td><strong>Everyone</strong> before reveal; guests permanently when <code>reveal_audience: "host_only"</code></td>
               </tr>
               <tr>
                 <td><code>aggregate_only</code></td>
-                <td><strong>Never</strong> individual responses or actor names; only computed aggregate (<code>min</code>, <code>max</code>, <code>median</code>) once <code>min_responses</code> (floor <span class="kw">MUST</span> be &ge; 3) is met</td>
+                <td><strong>Never</strong> individual responses or names; single-stat aggregates require <strong>&ge; 3</strong> responses; opt-in multi-stat R-7 <code>summary_stats</code> requires <strong>&ge; 5</strong> responses</td>
+                <td><strong>Everyone</strong>, permanently</td>
+              </tr>
+              <tr>
+                <td><code>threshold_only</code> <em>(v0.2)</em></td>
+                <td>Check-in mode (<code>strictBinding: true</code>, binary output): exposes ONLY sorted <code>checked_in_names</code> and count (both choices look identical). Locks on threshold with zero individual votes/counts; deletes hidden rows if <code>locks_at</code> passes below threshold.</td>
                 <td><strong>Everyone</strong>, permanently</td>
               </tr>
             </tbody>
@@ -738,90 +881,117 @@
 
         <h3 id="s7-2-noleak">7.2 No-Leak Invariant Across All Surfaces</h3>
         <ul>
-          <li>Sealed, aggregate-only, and <code>silent_veto</code> values <span class="kw">MUST NEVER</span> appear in: HTML or server-rendered component payloads; <code>.json</code> / <code>Accept: application/json</code> envelopes; Activity Tape (<code>GET /api/boards/{id}/events</code>); staged action inspection endpoints; webhook payloads or notification digests; or social preview cards (OG images and metadata descriptions).</li>
-          <li>For anonymous blocks (<code>silent_veto</code>, <code>aggregate_only</code>): actors <span class="kw">MUST NOT</span> be listed in public <code>participants</code> rosters; Activity Tape timestamps <span class="kw">SHOULD</span> be coarsened (e.g., rounded down to 15-minute buckets); and staging/confirm events for anonymous blocks <span class="kw">MUST</span> be suppressed so timing correlation cannot pair a name with an anonymous action.</li>
+          <li>Sealed, <code>host_only</code>, <code>aggregate_only</code>, <code>threshold_only</code>, <code>zopa</code>, <code>draw</code>, pre-reveal <code>review</code>, and <code>silent_veto</code> values <span class="kw">MUST NEVER</span> appear in HTML, <code>.json</code> envelopes, Activity Tape, staged inspection endpoints (private payloads scrubbed on confirm), pending-confirmation counts, webhook payloads, guest-safe Decision Receipts, or OG previews / <code>ogVersion</code> hashes.</li>
+          <li><code>ogVersion</code> <span class="kw">MUST</span> hash strictly public sorted <code>blockId:revealed_at</code> pairs — never raw reveal blobs, <code>__</code>-prefixed internal keys, <code>draw_assignments</code>, <code>allocation</code>, <code>hidden_item_ids</code>, or <code>reveal_audience: "host_only"</code> blocks.</li>
+          <li>For anonymous blocks, actors <span class="kw">MUST NOT</span> appear in public rosters and Activity Tape timestamps <span class="kw">SHOULD</span> coarsen to 15-minute buckets. First-insert-only tape lines apply to <code>threshold_only</code> and <code>zopa</code>.</li>
         </ul>
 
         <h3 id="s7-3-tape">7.3 Activity Tape &amp; Cross-Board Chaining</h3>
         <ul>
-          <li><strong>Activity Tape:</strong> Servers <span class="kw">SHOULD</span> maintain an append-only, already-redacted event log (<code>GET /api/boards/{id}/events</code>) and include a compact summary (<code>activity: { count, url, recent[] }</code>) in envelopes.</li>
-          <li><strong>Chaining:</strong> Creating a board with <code>parent_board_id</code> (authenticated with the parent's host authority) links related plans into a chain, optionally copying <code>participants</code>, <code>households</code>, and <code>guardrails</code> (only public, non-anonymous data) and surfacing <code>related_boards[]</code> in envelopes.</li>
+          <li><strong>Activity Tape:</strong> Append-only, already-redacted event log (<code>GET /api/boards/{id}/events</code>) summarized in envelopes.</li>
+          <li><strong>Chaining:</strong> Creating a board with <code>parent_board_id</code> links related boards into <code>related_boards[]</code>, copying only public open human participants, households, and guardrails (never anonymous, private, or <code>agent:*</code> actors).</li>
         </ul>
+
+        <h3 id="s7-4-domain">7.4 Stateless Email-Domain Attestation (<code>v0.2</code>)</h3>
+        <p>For cross-org <code>gate</code> or <code>zopa</code> boards requiring organizational proof (e.g., <code>@buyer.com</code> and <code>@vendor.io</code>) with <strong>zero accounts and zero stored email addresses</strong>:</p>
+        <ol>
+          <li><code>POST /api/verify-domain/start</code> (browser proof required) validates normalized ASCII/punycode domain against the board allowlist, creates a 10-minute stateless HMAC-signed <code>challenge_token</code> with a board+device tag and keyed <code>domain_dedupe_hash</code>, dispatches a 6-digit OTP, and immediately discards the email address in memory.</li>
+          <li><code>POST /api/verify-domain/confirm</code> enforces 5-attempt lockout and single-use burn (by nonce only, zero PII stored) and issues a short-lived board+device-bound attestation cookie/token.</li>
+          <li>Committing a response stamps only <code>{ verified_domain, verified_at }</code> publicly while rejecting duplicate <code>domain_dedupe_hash</code> across distinct names (<code>409 duplicate_verified_signer</code>). Unconfigured production mailers <span class="kw">MUST</span> fail cleanly with HTTP <code>503</code> rather than silently degrading domain gates.</li>
+        </ol>
       </section>
 
       <!-- Section 8 -->
       <section id="s8-webhooks">
-        <h2><span class="sec-num">§8</span> Signed Webhooks &amp; Resolution Next Actions <a class="anchor" href="#s8-webhooks" aria-label="Permalink to Section 8">#</a></h2>
-        <h3>8.1 Webhooks</h3>
+        <h2><span class="sec-num">§8</span> Typed Signed Webhooks, <code>on_lock_spawn</code> &amp; Next Actions <a class="anchor" href="#s8-webhooks" aria-label="Permalink to Section 8">#</a></h2>
+
+        <h3 id="s8-1-webhooks">8.1 Typed Signed Webhooks</h3>
         <ul>
-          <li>Hosts (or creator assistant keys) <span class="kw">MAY</span> subscribe an HTTPS callback URL to lifecycle events (<code>quorum_reached</code>, <code>all_claimed</code>, <code>condition_unlocked</code>, <code>proposal_created</code>, <code>locked</code>).</li>
-          <li>Payloads <span class="kw">MUST</span> be signed with HMAC-SHA256:<br><code>X-Coordination-Signature: t={unix_seconds},v1={hex_hmac_sha256(secret, "{t}.{raw_body}")}</code><br><em>(Reference implementations MAY use a vendor header name such as <code>X-Sundry-Signature</code> alongside or in place of the neutral header during <code>v0.1</code>.)</em></li>
-          <li>Webhook payloads <span class="kw">MUST</span> be treated as nudges (best-effort delivery, no ordering guarantee) and <span class="kw">MUST NEVER</span> contain sealed or aggregate-only values.</li>
+          <li>Hosts (or creator assistant keys) <span class="kw">MAY</span> subscribe an HTTPS callback URL to core events (<code>quorum_reached</code>, <code>all_claimed</code>, <code>condition_unlocked</code>, <code>proposal_created</code>, <code>locked</code>) and <code>v0.2</code> typed events (<code>gate.cleared</code>, <code>gate.rejected</code>, <code>gate.needs_changes</code>, <code>zopa.matched</code>, <code>lease.submitted</code>, <code>lease.expired</code>, <code>budget.revealed</code>, <code>review.revealed</code>, <code>review.contested</code>; <a href="./schemas/v0.2/webhook-event.schema.json"><code>schemas/v0.2/webhook-event.schema.json</code></a>).</li>
+          <li>Payloads <span class="kw">MUST</span> be signed with HMAC-SHA256:<br><code>X-Coordination-Signature: t={unix_seconds},v1={hex_hmac_sha256(secret, "{t}.{raw_body}")}</code><br><em>(Reference implementations MAY additionally or alternatively emit a vendor header such as <code>X-Sundry-Signature</code>.)</em></li>
+          <li>Webhook payloads <span class="kw">MUST</span> be constructed strictly from allowlisted guest-safe fields (never <code>host_only</code> notes/quotes, raw <code>zopa</code> bounds, <code>domain_dedupe_hash</code>, or host tokens) and <span class="kw">MUST</span> carry provenance fences on untrusted submissions/findings.</li>
         </ul>
-        <h3>8.2 Resolution &amp; Typed Next Actions (v0.1 Extension)</h3>
+
+        <h3 id="s8-2-spawn">8.2 Loop-Bounded <code>on_lock_spawn</code> (<code>v0.2</code>)</h3>
         <ul>
-          <li>When a board resolves (locks or completes), envelopes and <code>locked</code> webhooks <span class="kw">MAY</span> include <code>resolution.next_actions[]</code> containing server-generated typed entries (<code>calendar</code>, <code>pay</code>, <code>open_board</code>, <code>place</code>).</li>
-          <li>Servers <span class="kw">SHOULD NOT</span> allow arbitrary unverified host URLs in <code>next_actions[]</code> to prevent phishing and domain-reputation abuse.</li>
+          <li>A board's <code>resolution.on_lock_spawn</code> <span class="kw">MAY</span> declare a creation-time immutable child template triggered on <code>condition</code> (<code>always</code>, <code>gate_cleared</code>, <code>zopa_overlap</code>, <code>review_passed</code>, <code>review_failed</code>).</li>
+          <li>Nested <code>on_lock_spawn</code> <span class="kw">MUST</span> be rejected by schema validation; chain depth <span class="kw">MUST</span> be capped at <strong>5</strong>; spawning <span class="kw">MUST</span> execute idempotently inside the locking atomic update; inherited participants <span class="kw">MUST</span> include open human actors only.</li>
+        </ul>
+
+        <h3 id="s8-3-next">8.3 Resolution &amp; Typed Next Actions</h3>
+        <ul>
+          <li>When a board resolves, envelopes and <code>locked</code> webhooks <span class="kw">MAY</span> include server-generated <code>resolution.next_actions[]</code> entries strictly drawn from <code>calendar</code>, <code>pay</code>, <code>open_board</code>, and <code>place</code> (plain host text mapped to a fenced search URL with <code>host_place_untrusted</code> + <code>place_handling</code>; zero arbitrary caller URLs).</li>
         </ul>
       </section>
 
       <!-- Section 9 -->
-      <section id="s9-lifespan">
-        <h2><span class="sec-num">§9</span> Lifespan &amp; Ephemerality <a class="anchor" href="#s9-lifespan" aria-label="Permalink to Section 9">#</a></h2>
-        <ul>
-          <li>Boards <span class="kw">SHOULD</span> have a bounded default lifespan (e.g., 14 days, extendable once to 30 days) and hard deletion shortly after expiry (e.g., +7 days).</li>
-          <li>Envelopes <span class="kw">SHOULD</span> expose <code>expires_at</code> and <code>deletes_at</code> in server-controlled metadata and <span class="kw">MUST NOT</span> promise permanence.</li>
-        </ul>
-      </section>
-
-      <!-- Section 10 -->
-      <section id="s10-threat-model">
-        <h2><span class="sec-num">§10</span> Security &amp; Privacy Considerations (Threat Model) <a class="anchor" href="#s10-threat-model" aria-label="Permalink to Section 10">#</a></h2>
-        <p>Implementers <span class="kw">MUST</span> communicate these honest boundaries to users and developers:</p>
+      <section id="s9-receipts">
+        <h2><span class="sec-num">§9</span> Ed25519 Signed Decision Receipts (<code>v0.2</code>) <a class="anchor" href="#s9-receipts" aria-label="Permalink to Section 9">#</a></h2>
+        <p>Promoted from the <code>v0.1</code> roadmap to a normative <code>v0.2</code> capability (<a href="./schemas/v0.2/decision-receipt.schema.json"><code>schemas/v0.2/decision-receipt.schema.json</code></a>):</p>
         <ol>
-          <li><strong>Browser proof is not strong identity:</strong> An <code>HttpOnly</code> signed device cookie + same-origin check stops compliant MCP/REST assistants and cross-site pages, but does <strong>not</strong> stop a custom script written to imitate a browser or an assistant driving the user's own browser session.</li>
-          <li><strong>Typed names are social identity:</strong> Without accounts, names are self-asserted. Implementations <span class="kw">SHOULD</span> either bind names per device or record a visible Activity Tape notice when a name is used from a new device, and give the host controls to release or remove answers.</li>
-          <li><strong>Small-group anonymity is social, not cryptographic:</strong> Even with 15-minute timestamp bucketing and roster suppression, an observer polling a quiet 4-person board may still infer who acted. Never market <code>silent_veto</code> or <code>aggregate_only</code> as cryptographically untraceable.</li>
-          <li><strong>Capability URLs are bearer links:</strong> Anyone holding a guest link can read the board (subject to visibility rules); anyone holding a host token has host authority on that board. Host tokens <span class="kw">MUST</span> be transmitted via headers (<code>X-Sundry-Host-Token</code> / <code>Authorization</code>) on API calls and <span class="kw">MUST NEVER</span> appear in guest envelopes, JSON-LD, analytics, or share metadata.</li>
-          <li><strong>Payment links are informational:</strong> <code>pool</code> blocks display user-entered handles and amounts. Servers do not verify payee identity, process funds, or guarantee payment; <code>"paid"</code> flags are self-reported.</li>
+          <li><strong>Guest-Safe Canonical Generation:</strong> When a board locks or resolves, the server computes a canonical sorted-key JSON receipt <strong>strictly from the guest projection</strong> — guaranteeing that <code>host_only</code> notes, <code>host_only</code> RFP quotes, raw <code>zopa</code> bounds, unrevealed sealed values, and <code>domain_dedupe_hash</code> never enter a receipt.</li>
+          <li><strong>Ed25519 Signature &amp; Public JWKS:</strong> The server signs the UTF-8 bytes of the canonical payload with an Ed25519 key (<code>alg: "Ed25519"</code>, <code>kid</code>) and publishes active + rotated RFC 7517 public JWKs (<code>kty: "OKP"</code>, <code>crv: "Ed25519"</code>) at <code>GET /.well-known/coordination-receipt-keys.json</code> <em>(reference implementations MAY additionally or alternatively serve a server-scoped path such as <code>/.well-known/sundry-receipt-keys.json</code> referenced in <code>jwks_url</code>)</em>. Servers without a configured signing key <span class="kw">MUST</span> emit <code>signature_status: "unsigned"</code> and <code>signature: null</code> honestly; non-production environments <span class="kw">MAY</span> emit <code>dev_ephemeral</code> with matching JWKS.</li>
+          <li><strong>Endpoints &amp; Offline Longevity:</strong> <code>GET /api/boards/{id}/receipt</code> <span class="kw">MUST</span> return <code>409</code> while open, <code>410</code> after wind-down, <code>404</code> when missing, and <code>200 application/json</code> once resolved. Exported receipts remain offline-verifiable indefinitely even after the ephemeral board purges.</li>
         </ol>
       </section>
 
-      <!-- Section 11 -->
-      <section id="s11-roadmap">
-        <h2><span class="sec-num">§11</span> Roadmap: <code>v0.2</code> Preview — Verifiable Consent Receipts <a class="anchor" href="#s11-roadmap" aria-label="Permalink to Section 11">#</a></h2>
-        <p>Reserved for <code>v0.2</code> once external integrators request offline proof of human confirmation:</p>
+      <!-- Section 10 -->
+      <section id="s10-lifespan">
+        <h2><span class="sec-num">§10</span> Lifespan &amp; Ephemerality <a class="anchor" href="#s10-lifespan" aria-label="Permalink to Section 10">#</a></h2>
         <ul>
-          <li>On confirmation of a staged action, servers <span class="kw">MAY</span> issue an <strong>Ed25519-signed Consent Receipt</strong> attesting that a browser holding device proof confirmed a specific payload hash and plain-English summary at a specific timestamp.</li>
-          <li>Public verification keys are published at <code>/.well-known/coordination-receipt-keys.json</code> (keyed by <code>kid</code> for rotation), allowing offline verification even after the ephemeral board is deleted.</li>
-          <li>Sealed, aggregate-only, and anonymous receipts carry only the payload hash and a neutral summary — never the hidden value.</li>
+          <li>Boards <span class="kw">SHOULD</span> have a bounded default lifespan (e.g., 14 days, extendable once to 30 days) and hard deletion shortly after expiry (e.g., +7 days).</li>
+          <li>Envelopes <span class="kw">SHOULD</span> expose <code>expires_at</code> and <code>deletes_at</code> and <span class="kw">MUST NOT</span> promise permanence. Hard deletion <span class="kw">MUST</span> purge all responses, staged drafts, holds, scoped tokens, and reveal blobs completely.</li>
+        </ul>
+      </section>
+
+      <!-- Section 11 -->
+      <section id="s11-threat-model">
+        <h2><span class="sec-num">§11</span> Security &amp; Privacy Considerations (Threat Model) <a class="anchor" href="#s11-threat-model" aria-label="Permalink to Section 11">#</a></h2>
+        <p>Implementers <span class="kw">MUST</span> communicate these honest boundaries to users and developers:</p>
+        <ol>
+          <li><strong>Browser proof is not strong identity:</strong> An <code>HttpOnly</code> signed device cookie + same-origin check stops compliant MCP/REST assistants and cross-site pages, but does not stop a custom script imitating a browser or an assistant driving the user's own browser session.</li>
+          <li><strong>Typed names vs. strict binding:</strong> Open boards log a visible Activity Tape notice when a name is used from a new browser; sensitive blocks (<code>draw</code>, <code>allocate</code>, <code>threshold_only</code>, <code>zopa</code>, <code>gate</code>, <code>review</code>, sealed <code>budget</code>, <code>host_only</code> RFP) enforce <code>strictBinding: true</code> (<code>409 name_taken</code>) and 1-slot-per-device limits.</li>
+          <li><strong>Small-group anonymity is social, not cryptographic:</strong> Even with 15-minute timestamp bucketing, roster suppression, and <code>SUMMARY_STATS_AGGREGATE_FLOOR = 5</code>, polling a quiet small board may still allow participation inference.</li>
+          <li><strong>Mathematical inference disclosures:</strong> On bilateral <code>zopa</code> (N=2) with <code>midpoint</code>, each party can compute the other's bound on overlap (<code>B = 2M - A</code>), requiring explicit <code>acknowledge_bilateral_inference: true</code> + visible disclosure. On <code>allocate</code> with N=2 and <code>reveal_bids: false</code>, final prices can still hint at or reveal bids.</li>
+          <li><strong>Stateless domain attestation is inbox control, not enterprise SSO:</strong> Verifying <code>@acme.com</code> proves inbox access within 10 minutes without checking SCIM or RBAC roles.</li>
+          <li><strong>Scoped agent tokens (<code>sact_...</code>) are bearer secrets:</strong> Board-bound, 1-slot-per-token, revocable by the host, and permanently refused (<code>403</code>) on human-only sign-offs and adjudications.</li>
+          <li><strong>Capability URLs &amp; host tokens are bearer links:</strong> Host tokens <span class="kw">MUST</span> travel in headers (<code>X-Sundry-Host-Token</code> / <code>Authorization</code>) and <span class="kw">MUST NEVER</span> appear in guest envelopes, JSON-LD, webhooks, receipts, or share metadata.</li>
+          <li><strong>Payment math is informational only:</strong> <code>pool</code> and <code>pile</code> (<code>expense</code>) never verify payees or move money; <code>"paid"</code> is self-reported.</li>
+        </ol>
+      </section>
+
+      <!-- Section 12 -->
+      <section id="s12-roadmap">
+        <h2><span class="sec-num">§12</span> Roadmap (<code>v0.3</code> Candidates) <a class="anchor" href="#s12-roadmap" aria-label="Permalink to Section 12">#</a></h2>
+        <ul>
+          <li><strong>Pure single-scalar Vickrey (<code>second_price</code>) <code>auction</code> RFC:</strong> Multi-attribute B2B RFPs are served in <code>v0.2</code> by <code>collect</code> (<code>sealed_until_reveal</code> + <code>reveal_audience: "host_only"</code> + auto-lock-on-unseal); pure sealed second-price auctions remain a <code>v0.3</code> RFC candidate.</li>
+          <li><strong><code>allocate</code> <code>mode: "trade_cycle"</code>:</strong> Top-trading-cycles for 3-way+ cyclic shift/slot swaps (2-party conditional handoffs are already served in <code>v0.2</code> by <code>claim</code> + <code>condition</code>).</li>
         </ul>
       </section>
 
       <!-- Appendix A -->
       <section id="appendix-a">
         <h2><span class="sec-num">Appendix A</span> (Non-Normative) Live Reference Implementation &amp; Agent Quick Start <a class="anchor" href="#appendix-a" aria-label="Permalink to Appendix A">#</a></h2>
-        <p><em>This appendix is non-normative and does not add requirements to Sections 1–11. Any server passing the black-box conformance suite <span class="kw">MAY</span> be listed in <a href="./implementations.json"><code>implementations.json</code></a>.</em></p>
-        <p>An AI assistant or developer reading this specification does not need to deploy a server to create or answer live coordination links. <strong><a href="https://sundry.to" rel="noopener">Sundry (<code>https://sundry.to</code>)</a></strong> operates the live production reference implementation of Coordination Protocol <code>v0.1-draft</code> with zero sign-up required for creating links or staging guest answers:</p>
+        <p><em>This appendix is non-normative and does not add requirements to Sections 1–12. Any server passing the black-box conformance suite <span class="kw">MAY</span> be listed in <a href="./implementations.json"><code>implementations.json</code></a>.</em></p>
+        <p>An AI assistant or developer reading this specification does not need to deploy a server to create or answer live coordination links. <strong><a href="https://sundry.to" rel="noopener">Sundry (<code>https://sundry.to</code>)</a></strong> operates the live reference implementation with zero sign-up required:</p>
         <ul>
-          <li><strong>MCP Endpoint (JSON-RPC 2.0 Streamable HTTP):</strong> <code>POST https://sundry.to/api/mcp</code></li>
+          <li><strong>Consumer MCP Endpoint (default):</strong> <code>POST https://sundry.to/api/mcp</code></li>
+          <li><strong>Work &amp; Multi-Agent MCP Profile (<code>v0.2</code>):</strong> <code>POST https://sundry.to/api/mcp?profile=work</code> <em>(exposes <code>zopa</code>, <code>gate</code>, <code>lease</code>, <code>budget</code>, <code>review</code>, <code>get_decision_receipt</code>, and shared board tools while keeping the consumer default lean)</em></li>
           <li><strong>REST Create Any Custom Board:</strong> <code>POST https://sundry.to/api/mcp/create_board</code></li>
-          <li><strong>Inspect Any Link:</strong> append <code>.json</code> (e.g., <code>https://sundry.to/p/friday-ramen-club.json</code>) or send <code>Accept: application/json</code></li>
-          <li><strong>Stage a Guest Answer:</strong> <code>POST https://sundry.to/api/boards/{id}/stage</code> (always staged; returns <code>confirm_url</code> and <code>present_to_person</code>)</li>
-          <li><strong>Live Server Guide:</strong> <a href="https://sundry.to/llms.txt" rel="noopener"><code>https://sundry.to/llms.txt</code></a></li>
+          <li><strong>Inspect Any Link:</strong> append <code>.json</code> or send <code>Accept: application/json</code></li>
+          <li><strong>Stage a Guest Answer:</strong> <code>POST https://sundry.to/api/boards/{id}/stage</code></li>
+          <li><strong>Decision Receipts &amp; JWKS:</strong> <code>GET https://sundry.to/api/boards/{id}/receipt</code> · <code>GET https://sundry.to/.well-known/sundry-receipt-keys.json</code></li>
+          <li><strong>Work Use-Case Catalog:</strong> <a href="./work.html"><code>work.html</code></a> / <a href="./WORK_USE_CASES.md"><code>WORK_USE_CASES.md</code></a> (13 Primitives &times; 38 Playbooks)</li>
         </ul>
-        <h3>Quick Start for Visiting Agents</h3>
-        <ol>
-          <li>Connect any MCP client to <code>https://sundry.to/api/mcp</code> (ready-to-use configs are in <a href="./examples/mcp-configs/generic-streamable-http.json"><code>examples/mcp-configs/</code></a> and the MCP Registry descriptor is in <a href="./server.json"><code>server.json</code></a>), or call the REST endpoints directly (see <a href="./examples/quickstart.sh"><code>examples/quickstart.sh</code></a>).</li>
-          <li>Read <a href="./llms-full.txt"><code>llms-full.txt</code></a> or <a href="./implementations.json"><code>implementations.json</code></a> (<code>agent_quickstart.intent_routing</code>) to map a user's intent to exact Sundry MCP tools and ready-to-use JSON profiles in <a href="./index.html#explorer"><code>profiles/</code></a>.</li>
-          <li>Always send an <code>Idempotency-Key</code> header (or <code>idempotency_key</code> field) on create and stage calls, relay <code>present_to_person.line</code> + <code>confirm_url</code> (with optional client-only <code>#why=</code> fragment and any short <code>holds[]</code> expiry) to your person, and never attempt to open or confirm <code>confirm_url</code> yourself.</li>
-          <li>Verify live conformance at any time with the zero-dependency black-box checker:</li>
-        </ol>
+        <h3>Verify Conformance</h3>
         <pre><code># Safe read-only check against Sundry:
 node conformance/check.mjs https://sundry.to
 
-# Full write, stage-&gt;confirm 403, and privacy no-leak check against a local/staging server:
-node conformance/check.mjs http://127.0.0.1:3000 --write</code></pre>
+# Full v0.1 write, stage-&gt;confirm 403, and privacy no-leak check against a local/staging server:
+node conformance/check.mjs http://127.0.0.1:3000 --write
+
+# v0.2 Work &amp; 13-primitive conformance suite against a local/staging v0.2 server:
+node conformance/check.mjs http://127.0.0.1:3000 --write --work</code></pre>
       </section>
     </article>
   </div>
@@ -829,10 +999,11 @@ node conformance/check.mjs http://127.0.0.1:3000 --write</code></pre>
   <footer>
     <div class="footer-inner">
       <div>
-        <strong>Coordination Protocol</strong> (<code>v0.1-draft</code>) · Prose: <a href="./LICENSE-SPEC">CC BY 4.0</a> · Schemas &amp; CLI: <a href="./LICENSE">MIT</a>
+        <strong>Coordination Protocol</strong> (<code>v0.2-draft</code>) · Prose: <a href="./LICENSE-SPEC">CC BY 4.0</a> · Schemas, Profiles &amp; CLI: <a href="./LICENSE">MIT</a>
       </div>
       <div class="footer-links">
         <a href="./index.html">Overview</a>
+        <a href="./work.html">Work Catalog</a>
         <a href="./SPEC.md">Raw SPEC.md</a>
         <a href="./GOVERNANCE.md">Governance</a>
         <a href="mailto:hello@coordinationprotocol.org">hello@coordinationprotocol.org</a>

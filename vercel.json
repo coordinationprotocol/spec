@@ -9,8 +9,23 @@
       "permanent": false
     },
     {
+      "source": "/spec/v0.2",
+      "destination": "/spec",
+      "permanent": false
+    },
+    {
       "source": "/ns/v0.1",
       "destination": "/spec#s4-two-channel",
+      "permanent": false
+    },
+    {
+      "source": "/ns/v0.2",
+      "destination": "/spec#s4-two-channel",
+      "permanent": false
+    },
+    {
+      "source": "/work-catalog",
+      "destination": "/work",
       "permanent": false
     }
   ],
@@ -44,7 +59,7 @@
       ]
     },
     {
-      "source": "/SPEC\\.md",
+      "source": "/(SPEC|WORK_USE_CASES)\\.md",
       "headers": [
         { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
         { "key": "Access-Control-Allow-Origin", "value": "*" }

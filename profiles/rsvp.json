@@ -1,0 +1,53 @@
+{
+  "title": "Backyard Harvest Dinner",
+  "subtitle": "Sat Oct 18 · 6:30 PM at 412 Linden St — RSVP by Wednesday.",
+  "theme": "rsvp",
+  "host_name": "Elena",
+  "agent_note": "Dietary notes stay private to the host. Plus-ones capped at 1 per invitee.",
+  "blocks": [
+    {
+      "id": "event-details",
+      "type": "context",
+      "heading": "Event Details",
+      "entries": [
+        { "label": "When", "value": "Sat Oct 18 · 6:30 PM – 10:30 PM" },
+        { "label": "Where", "value": "412 Linden St, Back Patio" },
+        { "label": "Dress", "value": "Warm layers for outside" }
+      ]
+    },
+    {
+      "id": "rsvp",
+      "type": "vote",
+      "heading": "Can You Make It?",
+      "mode": "tri_state",
+      "visibility": "open",
+      "options": [
+        {
+          "id": "attending",
+          "label": "Backyard Harvest Dinner",
+          "start_iso": "2026-10-18T18:30:00",
+          "end_iso": "2026-10-18T22:30:00",
+          "location": "412 Linden St, Back Patio"
+        }
+      ]
+    },
+    {
+      "id": "rsvp-details",
+      "type": "collect",
+      "heading": "Private Note for Host",
+      "visibility": "host_only",
+      "linked_vote_block_id": "rsvp",
+      "max_total_headcount": 24,
+      "fields": [
+        { "id": "plus_ones", "label": "Plus-ones", "kind": "headcount", "min": 0, "max": 1 },
+        { "id": "dietary", "label": "Allergies or dietary notes", "kind": "text", "placeholder": "Vegetarian, nut-free, etc." },
+        { "id": "note", "label": "Note for host", "kind": "text", "placeholder": "Running 15 min late" }
+      ]
+    }
+  ],
+  "resolution": {
+    "locks_at": "2026-10-15T20:00:00",
+    "locks_label": "Wed 8 PM",
+    "output_artifact": "ics_calendar"
+  }
+}

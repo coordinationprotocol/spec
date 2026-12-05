@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coordinationprotocol.org/schemas/v0.2/decision-receipt.schema.json",
+  "title": "SignedDecisionReceipt (v0.2)",
+  "description": "Canonical offline-verifiable Ed25519 Decision Receipt minted when a board locks or resolves. Always derived strictly from the guest projection (never exposes host_only notes, host_only RFP quotes, raw zopa bounds, unrevealed sealed values, or domain_dedupe_hash). Verify offline using the public JWK matching kid at /.well-known/coordination-receipt-keys.json (or server-specific /.well-known/sundry-receipt-keys.json).",
+  "type": "object",
+  "required": [
+    "receipt_version",
+    "board_id",
+    "board_title",
+    "resolved_at",
+    "outcome",
+    "canonical_payload_sha256",
+    "signature_status",
+    "alg",
+    "kid",
+    "jwks_url",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "receipt_version": { "const": "0.2" },
+    "board_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "board_title": { "type": "string", "minLength": 1, "maxLength": 140 },
+    "board_url": { "type": "string", "format": "uri" },
+    "resolved_at": { "type": "string", "format": "date-time" },
+    "outcome": {
+      "type": "object",
+      "required": ["status", "blocks"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["locked", "cleared", "rejected", "expired", "matched", "unmatched", "passed", "failed"]
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["block_id", "type"],
+            "properties": {
+              "block_id": { "type": "string" },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "context",
+                  "claim",
+                  "vote",
+                  "pool",
+                  "collect",
+                  "pile",
+                  "draw",
+                  "allocate",
+                  "zopa",
+                  "gate",
+                  "lease",
+                  "budget",
+                  "review"
+                ]
+              },
+              "proposal_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "subject_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "gate_status": { "type": "string", "enum": ["cleared", "rejected", "expired"] },
+              "signers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["actor_name", "decision", "decided_at"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "slot_id": { "type": ["string", "null"] },
+                    "actor_name": { "type": "string" },
+                    "decision": { "type": "string", "enum": ["approve", "reject"] },
+                    "verified_domain": { "type": ["string", "null"] },
+                    "decided_at": { "type": "string", "format": "date-time" },
+                    "decision_revision_count": { "type": "integer", "minimum": 0 },
+                    "note": { "type": ["string", "null"] }
+                  }
+                }
+              },
+              "zopa_result": {
+                "type": "object",
+                "properties": {
+                  "overlap": { "type": "boolean" },
+                  "midpoint": { "type": ["integer", "null"] },
+                  "closed_unmatched": { "type": "boolean" }
+                }
+              },
+              "review_summary": {
+                "type": "object",
+                "properties": {
+                  "unanimous_pass_count": { "type": "integer", "minimum": 0 },
+                  "unanimous_fail_count": { "type": "integer", "minimum": 0 },
+                  "contested_count": { "type": "integer", "minimum": 0 },
+                  "no_signal_count": { "type": "integer", "minimum": 0 },
+                  "agreement_rate_bps": { "type": "integer", "minimum": 0, "maximum": 10000 }
+                }
+              },
+              "adjudications": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": ["ruling", "adjudicated_at"],
+                  "properties": {
+                    "ruling": { "type": "string", "enum": ["accept_pass", "confirm_fail", "waive"] },
+                    "note": { "type": ["string", "null"] },
+                    "adjudicated_at": { "type": "string", "format": "date-time" }
+                  }
+                }
+              },
+              "submission_count": { "type": "integer", "minimum": 0 },
+              "revealed_at": { "type": ["string", "null"], "format": "date-time" },
+              "audience": { "type": "string", "enum": ["everyone", "host_only"] }
+            }
+          }
+        }
+      }
+    },
+    "canonical_payload_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 hex digest of the canonical sorted-key JSON serialization of { receipt_version, board_id, board_title, resolved_at, outcome } signed by the Ed25519 key."
+    },
+    "signature_status": {
+      "type": "string",
+      "enum": ["signed", "dev_ephemeral", "unsigned"]
+    },
+    "alg": { "type": ["string", "null"], "enum": ["Ed25519", null] },
+    "kid": { "type": ["string", "null"] },
+    "jwks_url": { "type": ["string", "null"], "format": "uri" },
+    "signature": {
+      "type": ["string", "null"],
+      "description": "Base64url-encoded 64-byte Ed25519 signature over the canonical payload bytes, or null when signature_status is unsigned."
+    }
+  }
+}

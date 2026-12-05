@@ -1,0 +1,39 @@
+{
+  "title": "Q3 Engineering & Product Roadmap · Quadratic Allocation",
+  "subtitle": "Allocate 100 credits across 6 epics (effective votes = sqrt(credits)). Sealed until all 8 leads submit.",
+  "theme": "minimal",
+  "host_name": "VP Product",
+  "blocks": [
+    {
+      "id": "q3-scope",
+      "type": "context",
+      "heading": "Q3 Capacity Guardrails",
+      "entries": [
+        { "label": "Capacity", "value": "2 product squads · 12-week quarter" },
+        { "label": "Curve", "value": "Quadratic (64 credits = 8 votes; 25x4 = 20 votes) — surfaces genuine intensity without bloc capture" }
+      ]
+    },
+    {
+      "id": "q3-roadmap",
+      "type": "budget",
+      "heading": "Q3 Initiative Priority Weights",
+      "credits_per_actor": 100,
+      "unit_label": "credits",
+      "curve": "quadratic",
+      "require_full_spend": true,
+      "visibility": "sealed_until_reveal",
+      "reveal_policy": {
+        "trigger": "quorum",
+        "quorum_count": 8
+      },
+      "items": [
+        { "id": "zero-downtime-db", "label": "Zero-downtime Postgres shard cutover", "detail": "Eliminates weekly maintenance windows", "category_tag": "Reliability" },
+        { "id": "sso-scim", "label": "Enterprise SAML + SCIM provisioning", "detail": "Unblocks 4 mid-market renewals", "category_tag": "Enterprise" },
+        { "id": "mobile-offline", "label": "Mobile offline sync & conflict queue", "detail": "Top field-team NPS request", "category_tag": "Core UX" },
+        { "id": "eval-harness", "label": "Automated LLM regression eval harness", "detail": "Cuts prompt release risk by 70%", "category_tag": "AI Quality" },
+        { "id": "audit-export", "label": "Signed SOC-2 audit receipt exports", "detail": "Required for regulated buyers", "category_tag": "Security" },
+        { "id": "api-webhooks", "label": "Typed signed webhooks + retry inspector", "detail": "Reduces customer polling load", "category_tag": "Platform" }
+      ]
+    }
+  ]
+}

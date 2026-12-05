@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "to.sundry/coordination",
-  "title": "Sundry (Coordination Protocol Reference Server)",
-  "description": "Accountless group coordination links for dates, bill splits, wishlists, silent vetoes, dibs, and custom multi-block boards. Assistants stage drafts; people confirm with one tap.",
-  "version": "0.1.0",
+  "title": "Sundry (Coordination Protocol v0.2 Reference Server)",
+  "description": "Accountless dual-surface coordination links across 13 primitives — everyday group plans on the default endpoint (/api/mcp) and work/multi-agent primitives (zopa, gate, lease, budget, review, Ed25519 Signed Decision Receipts) via ?profile=work. Assistants stage drafts; humans confirm with one tap.",
+  "version": "0.2.0",
   "websiteUrl": "https://sundry.to",
   "repository": {
     "url": "https://github.com/coordinationprotocol/spec",
@@ -13,6 +13,10 @@
     {
       "type": "streamable-http",
       "url": "https://sundry.to/api/mcp"
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://sundry.to/api/mcp?profile=work"
     }
   ]
 }

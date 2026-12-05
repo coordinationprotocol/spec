@@ -4,52 +4,60 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coordination Protocol — coordinationprotocol.org</title>
-  <meta name="description" content="An open, accountless protocol for dual-surface human-and-agent group coordination: capability links with server-enforced stage-to-confirm human approval, two-channel prompt-injection fencing, and projection-enforced privacy.">
+  <meta name="description" content="An open, accountless protocol (v0.2-draft) for dual-surface human-and-agent coordination across 13 atomic primitives: capability links with server-enforced stage-to-confirm approval, prompt-injection fencing, projection-enforced privacy, scoped worker tokens, and Ed25519 Signed Decision Receipts.">
   <link rel="canonical" href="https://coordinationprotocol.org/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta name="theme-color" content="#1b5246">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Coordination Protocol">
   <meta property="og:url" content="https://coordinationprotocol.org/">
-  <meta property="og:title" content="Coordination Protocol — An Open Standard for People &amp; AI Assistants">
-  <meta property="og:description" content="Accountless dual-surface capability links where people and AI assistants coordinate together — with server-enforced stage-to-confirm human approval, two-channel prompt-injection fencing, and projection-enforced privacy.">
+  <meta property="og:title" content="Coordination Protocol (v0.2-draft) — 13 Primitives for People &amp; AI Agents">
+  <meta property="og:description" content="Accountless dual-surface capability links across 13 primitives — with server-enforced stage-to-confirm approval, two-channel prompt-injection fencing, 6 visibility modes, and Ed25519 Signed Decision Receipts.">
   <meta property="og:image" content="https://coordinationprotocol.org/og.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Coordination Protocol (v0.1-draft) — Open specification for dual-surface capability links bridging people and AI assistants with assistant_guide, stage-to-confirm human approval, and untrusted data fencing.">
+  <meta property="og:image:alt" content="Coordination Protocol (v0.2-draft) — Open specification for dual-surface capability links bridging people and AI assistants across 13 atomic primitives.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Coordination Protocol — An Open Standard for People &amp; AI Assistants">
-  <meta name="twitter:description" content="Accountless dual-surface capability links where people and AI assistants coordinate together — with server-enforced stage-to-confirm approval and two-channel prompt-injection fencing.">
+  <meta name="twitter:title" content="Coordination Protocol (v0.2-draft) — 13 Primitives for People &amp; AI Agents">
+  <meta name="twitter:description" content="Accountless dual-surface capability links across 13 primitives — with server-enforced stage-to-confirm approval, two-channel prompt-injection fencing, and Ed25519 Signed Decision Receipts.">
   <meta name="twitter:image" content="https://coordinationprotocol.org/og.png">
-  <meta name="twitter:image:alt" content="Coordination Protocol (v0.1-draft) — Open specification for dual-surface capability links bridging people and AI assistants.">
+  <meta name="twitter:image:alt" content="Coordination Protocol (v0.2-draft) — Open specification for dual-surface capability links bridging people and AI assistants.">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="Coordination Protocol LLMs Guide">
   <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Coordination Protocol Full Agent Handbook">
   <link rel="alternate" type="application/json" href="/implementations.json" title="Conformant Implementations Directory">
-  <link rel="alternate" type="text/markdown" href="/SPEC.md" title="Coordination Protocol Specification v0.1-draft">
+  <link rel="alternate" type="text/markdown" href="/SPEC.md" title="Coordination Protocol Specification v0.2-draft">
+  <link rel="alternate" type="text/markdown" href="/WORK_USE_CASES.md" title="Work Use-Case Catalog (13 Primitives x 38 Playbooks)">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "name": "Coordination Protocol",
-    "headline": "Coordination Protocol — An open standard for accountless human-and-agent group coordination",
-    "version": "0.1-draft",
+    "headline": "Coordination Protocol (v0.2-draft) — An open standard for accountless human-and-agent coordination across 13 primitives",
+    "version": "0.2-draft",
     "url": "https://coordinationprotocol.org/",
     "isBasedOn": "https://coordinationprotocol.org/SPEC.md",
     "codeRepository": "https://github.com/coordinationprotocol/spec",
     "license": "https://creativecommons.org/licenses/by/4.0/",
-    "description": "Dual-surface capability links composed of five coordination primitives (context, claim, vote, pool, collect), two-channel prompt-injection fencing, server-enforced stage-to-confirm human approval, and projection-enforced privacy.",
+    "description": "Dual-surface capability links composed of 13 atomic primitives (context, claim, vote, pool, collect, pile, draw, allocate, zopa, gate, lease, budget, review), two-channel prompt-injection fencing, server-enforced stage-to-confirm approval, stateless domain attestation, scoped worker tokens, and Ed25519 Signed Decision Receipts.",
     "mentions": {
       "@type": "WebApplication",
       "name": "Sundry",
-      "description": "Live production reference implementation of Coordination Protocol v0.1-draft (zero sign-up required).",
+      "description": "Live production reference implementation of Coordination Protocol (zero sign-up required; consumer MCP at /api/mcp and work profile at /api/mcp?profile=work).",
       "url": "https://sundry.to",
       "softwareHelp": "https://sundry.to/llms.txt",
-      "potentialAction": {
-        "@type": "ConsumeAction",
-        "name": "Connect via MCP Streamable HTTP",
-        "target": "https://sundry.to/api/mcp"
-      }
+      "potentialAction": [
+        {
+          "@type": "ConsumeAction",
+          "name": "Connect via MCP Streamable HTTP (Consumer Default)",
+          "target": "https://sundry.to/api/mcp"
+        },
+        {
+          "@type": "ConsumeAction",
+          "name": "Connect via MCP Streamable HTTP (Work Profile)",
+          "target": "https://sundry.to/api/mcp?profile=work"
+        }
+      ]
     }
   }
   </script>
@@ -481,6 +489,17 @@
       font-weight: 600;
     }
 
+    .tier-row td {
+      background: var(--surface-subtle);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 600;
+      padding: 8px 16px;
+    }
+
     /* Reference Implementation Callout */
     .ref-banner {
       background: var(--surface);
@@ -696,13 +715,14 @@
     <div class="wrap nav-bar">
       <a class="brand" href="#top">
         <span class="brand-mono">coordinationprotocol.org</span>
-        <span class="badge">v0.1-draft</span>
+        <span class="badge">v0.2-draft</span>
       </a>
       <nav aria-label="Primary">
         <a href="./spec.html">Specification</a>
+        <a href="./work.html">Work Catalog</a>
         <a href="#architecture">Architecture</a>
-        <a href="#envelope">Envelope</a>
-        <a href="#reference">Use Sundry</a>
+        <a href="#primitives">13 Primitives</a>
+        <a href="#reference">MCP &amp; Sundry</a>
         <a href="#explorer">Schemas &amp; Profiles</a>
         <a href="#conformance">Conformance</a>
         <a href="https://github.com/coordinationprotocol/spec" rel="noopener">GitHub</a>
@@ -713,10 +733,10 @@
   <main id="top" class="wrap">
     <!-- Hero -->
     <div class="hero">
-      <p class="eyebrow">Open Specification · v0.1-draft</p>
+      <p class="eyebrow">Open Specification · v0.2-draft · 13 Atomic Primitives</p>
       <h1>Coordination Protocol</h1>
       <p class="lead">
-        An open, accountless protocol for the shared surface where people and AI assistants coordinate together. Half the group taps on a phone in five seconds; the other half hands the exact same link to Claude, ChatGPT, or Gemini to stage a draft for one-tap approval.
+        An open, accountless protocol for the shared surface where people and AI agents coordinate together — from dinner polls and envy-free room splits to cross-company price checks, blind multi-model audits, and immutable human sign-off gates.
       </p>
 
       <div class="layer-stack" role="list" aria-label="Protocol layers">
@@ -730,16 +750,16 @@
         </div>
         <div class="layer-row highlight" role="listitem">
           <div class="layer-name">Coordination Protocol</div>
-          <p class="layer-desc">Defines the <strong>shared, dual-surface capability link</strong> where groups of people and assistants from different platforms coordinate — with zero guest accounts, server-enforced human approval (<code>stage → confirm</code>), prompt-injection fencing, and projection-enforced privacy.</p>
+          <p class="layer-desc">Defines the <strong>shared, dual-surface capability link</strong> across <strong>13 atomic primitives</strong> — with zero guest accounts, server-enforced human approval (<code>stage &rarr; confirm</code>), opt-in scoped worker tokens (<code>sact_...</code>), prompt-injection fencing, 6 visibility modes, and offline-verifiable Ed25519 Signed Decision Receipts.</p>
         </div>
       </div>
 
       <div class="cta-row">
-        <a class="btn btn-primary" href="./spec.html">Read the Specification</a>
-        <a class="btn btn-accent" href="https://sundry.to" rel="noopener">Use Sundry (Live Reference)</a>
+        <a class="btn btn-primary" href="./spec.html">Read v0.2 Specification</a>
+        <a class="btn btn-accent" href="./work.html">Work Catalog (38 Playbooks)</a>
+        <a class="btn" href="https://sundry.to" rel="noopener">Sundry Reference Server</a>
         <a class="btn" href="./SPEC.md">Raw SPEC.md</a>
         <a class="btn" href="./llms.txt">llms.txt</a>
-        <a class="btn" href="https://github.com/coordinationprotocol/spec" rel="noopener">GitHub</a>
       </div>
     </div>
 
@@ -798,27 +818,23 @@
           <text x="308" y="150" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1b5246" font-weight="600">CAPABILITY BOARD · /b/{id}</text>
           <text x="308" y="170" font-family="Georgia, serif" font-size="15" font-weight="600" fill="#171715">Projected Shared State</text>
 
-          <!-- 5 Primitives pills inside center box -->
-          <rect x="308" y="182" width="58" height="20" rx="4" fill="#f4f2ec" stroke="#e4e1d9"/>
-          <text x="337" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#171715">context</text>
-          <rect x="372" y="182" width="48" height="20" rx="4" fill="#f4f2ec" stroke="#e4e1d9"/>
-          <text x="396" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#171715">claim</text>
-          <rect x="426" y="182" width="44" height="20" rx="4" fill="#f4f2ec" stroke="#e4e1d9"/>
-          <text x="448" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#171715">vote</text>
-          <rect x="476" y="182" width="44" height="20" rx="4" fill="#f4f2ec" stroke="#e4e1d9"/>
-          <text x="498" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#171715">pool</text>
-          <rect x="526" y="182" width="58" height="20" rx="4" fill="#f4f2ec" stroke="#e4e1d9"/>
-          <text x="555" y="196" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#171715">collect</text>
+          <!-- 13 Primitives pills inside center box -->
+          <rect x="308" y="180" width="96" height="22" rx="4" fill="#f4f2ec" stroke="#e4e1d9"/>
+          <text x="356" y="195" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#171715">Core 5 (v0.1+)</text>
+          <rect x="410" y="180" width="100" height="22" rx="4" fill="#f4f2ec" stroke="#e4e1d9"/>
+          <text x="460" y="195" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#171715">Group 3 (pile/draw)</text>
+          <rect x="516" y="180" width="106" height="22" rx="4" fill="#ebf4f1" stroke="#bed9d0"/>
+          <text x="569" y="195" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#1b5246">Work 5 (v0.2)</text>
 
           <!-- Projection Privacy box -->
-          <rect x="308" y="212" width="314" height="36" rx="5" fill="#f7f6f2" stroke="#e4e1d9"/>
-          <text x="318" y="227" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#171715">PROJECTION-ENFORCED PRIVACY (§7)</text>
-          <text x="318" y="241" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.5" fill="#595750">host_hidden · sealed_until_reveal · aggregate_only (&ge;3)</text>
+          <rect x="308" y="210" width="314" height="38" rx="5" fill="#f7f6f2" stroke="#e4e1d9"/>
+          <text x="318" y="225" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#171715">PROJECTION PRIVACY &amp; RECEIPTS (§7 · §9)</text>
+          <text x="318" y="240" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.2" fill="#595750">6 visibility modes · @domain OTP · Ed25519 Signed Receipts</text>
 
           <!-- Stage Gate box -->
-          <rect x="308" y="256" width="314" height="36" rx="5" fill="#fdf5e7" stroke="#ead3ab"/>
+          <rect x="308" y="256" width="314" height="38" rx="5" fill="#fdf5e7" stroke="#ead3ab"/>
           <text x="318" y="271" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#8f5310">SERVER TRUST BOUNDARY (§6)</text>
-          <text x="318" y="285" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.5" fill="#6b4212">Assistants stage only · Browser proof commits</text>
+          <text x="318" y="286" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.2" fill="#6b4212">Stage &rarr; confirm default · opt-in sact_... workers only</text>
 
           <!-- RIGHT: Personal Assistants -->
           <rect x="694" y="128" width="240" height="178" rx="8" fill="#ffffff" stroke="#cec8ba"/>
@@ -892,7 +908,7 @@
           <div class="code-head">
             <span id="anatomy-head">GET /b/tahoe-cabin.json</span>
             <div class="code-actions">
-              <a href="./schemas/v0.1/envelope.schema.json">envelope.schema.json</a>
+              <a href="./schemas/v0.2/envelope.schema.json">v0.2/envelope.schema.json</a>
               <button class="copy-btn" type="button" data-copy-target="anatomy-code">Copy</button>
             </div>
           </div>
@@ -946,43 +962,43 @@
 
     <!-- Core Invariants -->
     <section id="invariants">
-      <h2>Four Normative Invariants</h2>
+      <h2>Four Normative Invariants &amp; v0.2 Trust Extensions</h2>
       <p class="section-intro">
-        Sections 1–11 of <a href="./spec.html">the specification</a> stay strictly vendor-neutral. Every conformant server enforces four structural boundaries on the wire.
+        Sections 1–12 of <a href="./spec.html">the specification</a> stay strictly vendor-neutral. Every conformant server enforces four structural boundaries on the wire, extended in <code>v0.2</code> for cross-org and multi-agent work.
       </p>
       <div class="grid-2">
         <article class="card">
-          <p class="card-kicker">SPEC §3 · DUAL SURFACE</p>
-          <h3>One Capability Link for Humans &amp; Agents</h3>
-          <p>Every board URL serves an accountless mobile web page to browsers and a structured JSON envelope via <code>Accept: application/json</code>, a <code>.json</code> suffix, HTTP <code>Link: rel="alternate"</code>, and embedded <code>application/ld+json</code>.</p>
-          <a class="card-link" href="./spec.html#s3-dual-surface">Read §3 &rarr;</a>
-        </article>
-        <article class="card">
-          <p class="card-kicker">SPEC §4 · TWO-CHANNEL ENVELOPE</p>
-          <h3>Prompt-Injection Fencing</h3>
-          <p>The server's fixed, versioned <code>assistant_guide</code> is always serialized as the <strong>first</strong> top-level key. Any free-text creator note is quarantined at the <strong>end</strong> under <code>host_note_untrusted</code> paired with fixed <code>note_handling</code> — never mixed and never emitted as raw <code>agent_note</code>.</p>
-          <a class="card-link" href="./spec.html#s4-two-channel">Read §4 &rarr;</a>
+          <p class="card-kicker">SPEC §3 &amp; §4 · DUAL SURFACE &amp; FENCING</p>
+          <h3>Two-Channel Envelope &amp; Provenance Fences</h3>
+          <p>Every board URL serves an accountless page and a fenced JSON surface: fixed server-authored <code>assistant_guide</code> first, <code>host_note_untrusted</code> + <code>note_handling</code> last, plus block-level fences (<code>proposal_provenance</code>, <code>artifact_provenance</code>, <code>review_provenance</code>, <code>url_provenance</code>).</p>
+          <a class="card-link" href="./spec.html#s4-two-channel">Read §3–§4 &rarr;</a>
         </article>
         <article class="card">
           <p class="card-kicker">SPEC §6 · TRUST BOUNDARY</p>
-          <h3>Server-Enforced <code>stage → confirm</code></h3>
-          <p>Assistant endpoints always stage pending drafts and never commit directly — even if a caller sends <code>mode: "commit"</code>. Only a person's browser confirms via <code>confirm_url</code>, backed by <code>Idempotency-Key</code> replay safety, client-only <code>#why=</code> fragments, and short bounded holds on first-come items.</p>
+          <h3><code>stage &rarr; confirm</code> + Scoped Worker Tokens</h3>
+          <p>Assistants always stage drafts for human browser confirmation. Hosts may opt specific worker blocks (<code>lease_worker</code>, shortlist <code>pile_contributor</code>, sealed <code>review_auditor</code>) into revocable 1-slot <code>sact_...</code> tokens while keeping <code>gate</code>, <code>zopa</code>, <code>budget</code>, and human adjudications permanently <code>human_confirm_only</code> (<code>403</code>).</p>
           <a class="card-link" href="./spec.html#s6-stage-confirm">Read §6 &rarr;</a>
         </article>
         <article class="card">
-          <p class="card-kicker">SPEC §7 &amp; §10 · PROJECTION PRIVACY</p>
-          <h3>Consistent Redaction &amp; Honest Limits</h3>
-          <p><code>host_hidden</code>, <code>sealed_until_reveal</code>, and <code>aggregate_only</code> (minimum floor &ge; 3) are redacted inside the server projection across HTML, JSON, Activity Tape, webhooks, and link previews. Threat limits stay explicit: small-group anonymity is social (not cryptographic), and servers never hold or move money.</p>
-          <a class="card-link" href="./spec.html#s7-privacy">Read §7 &amp; §10 &rarr;</a>
+          <p class="card-kicker">SPEC §7 · PROJECTION PRIVACY &amp; @DOMAIN OTP</p>
+          <h3>Six Visibility Modes &amp; Stateless Domain Attestation</h3>
+          <p><code>host_hidden</code>, <code>host_only</code>, <code>sealed_until_reveal</code> (incl. <code>reveal_audience: "host_only"</code>), <code>aggregate_only</code> (&ge;3 / &ge;5 stats), and <code>threshold_only</code> are enforced inside projections. Optional 6-digit OTP verifies <code>@company.com</code> without storing emails or creating accounts.</p>
+          <a class="card-link" href="./spec.html#s7-privacy">Read §7 &rarr;</a>
+        </article>
+        <article class="card">
+          <p class="card-kicker">SPEC §8 &amp; §9 · WEBHOOKS &amp; RECEIPTS</p>
+          <h3>Typed Webhooks, <code>on_lock_spawn</code> &amp; Ed25519 Receipts</h3>
+          <p>14 HMAC-signed webhook events, loop-bounded automatic child spawning (max depth 5, zero nesting), and guest-safe Ed25519 Signed Decision Receipts verifiable offline via <code>/.well-known/coordination-receipt-keys.json</code> long after ephemeral boards purge.</p>
+          <a class="card-link" href="./spec.html#s9-receipts">Read §8–§9 &rarr;</a>
         </article>
       </div>
     </section>
 
-    <!-- Five Primitives -->
+    <!-- Thirteen Primitives -->
     <section id="primitives">
-      <h2>Five Composable Primitives</h2>
+      <h2>Thirteen Composable Primitives (<code>v0.2</code>)</h2>
       <p class="section-intro">
-        Every board composes up to 20 ordered blocks from five atomic primitives, plus optional conditional commitments, guest proposals, and cross-board chaining (<code>parent_board_id</code>).
+        Every board composes up to 20 ordered blocks from <strong>13 atomic primitives</strong> — running on the same generalized 4-table board model with zero guest mutations to board definitions. See how all 13 solve 38 cross-company and multi-agent scenarios in the <a href="./work.html">Work Use-Case Catalog</a>.
       </p>
       <div class="table-wrap">
         <table>
@@ -994,39 +1010,93 @@
             </tr>
           </thead>
           <tbody>
+            <tr class="tier-row"><td colspan="3">Core Five (v0.1 + v0.2 Refinements)</td></tr>
             <tr>
               <td><code>context</code></td>
-              <td>Read-only details, addresses, schedules, and structured guardrails (<code>no_thanks</code>, <code>dietary</code>, <code>budget_cap_cents</code>).</td>
-              <td>Wishlist sizing &amp; vibes, potluck allergies, cabin house rules</td>
+              <td>Read-only details, scope framing, and structured guardrails (<code>no_thanks</code>, <code>dietary</code>, <code>budget_cap_cents</code>).</td>
+              <td>Wishlist vibes, cabin rules, incident war-room pinboard, RFP brief</td>
             </tr>
             <tr>
               <td><code>claim</code></td>
-              <td>Exclusive first-come slots (<code>max_claims</code> + short hold during confirmation) or weighted fractional splits.</td>
-              <td>Instant dibs, dinner item claims, bedrooms, potluck courses, carpool seats</td>
+              <td>Exclusive first-come slots (<code>max_claims</code> + bounded hold) or weighted fractional splits, plus conditional handoffs.</td>
+              <td>Instant dibs, dinner items, potluck courses, QA matrix slices</td>
             </tr>
             <tr>
               <td><code>vote</code></td>
-              <td>Tri-state availability (<code>in</code> / <code>if_needed</code> / <code>out</code>), ranked choice, or anonymous <code>silent_veto</code>, with optional conditions.</td>
-              <td>Date polls, conditional rallies, silent restaurant vetoes, sealed ranked ballots</td>
+              <td><code>tri_state</code>, <code>ranked</code>, anonymous <code>silent_veto</code>, Bradley-Terry <code>duel</code> brackets, and check-in <code>threshold_only</code>.</td>
+              <td>Date polls, R.S.V.P., Raincheck, Bracket, Release Stop-the-Line, IC ballots</td>
             </tr>
             <tr>
               <td><code>pool</code></td>
-              <td>Prorated split summaries or group-gift funding targets. Informational only — "paid" and "pledged" are self-reported.</td>
-              <td>Dinner bill split totals, birthday group-gift chip-ins</td>
+              <td>Prorated split summaries or group-funding pledges. Informational only — "paid" and "pledged" are self-reported.</td>
+              <td>Dinner bill totals, group-gift chip-ins, consortium bounty tracker</td>
             </tr>
             <tr>
               <td><code>collect</code></td>
-              <td>Structured per-guest inputs (<code>text</code>, <code>number</code>, <code>headcount</code>, <code>eta_iso</code>), optionally sealed or aggregate-only.</td>
-              <td>Private budget ceilings, surprise group card notes, arrival ETAs</td>
+              <td>Structured inputs (<code>text</code>, <code>number</code>, <code>headcount</code>, <code>eta_iso</code>) with <code>host_only</code>, <code>reveal_audience: "host_only"</code> (auto-lock on unseal), <code>allowed_values</code>, and R-7 <code>summary_stats</code>.</td>
+              <td>Private budget ceilings, blind multi-vendor RFPs, Fibonacci Planning Poker</td>
+            </tr>
+            <tr class="tier-row"><td colspan="3">Group &amp; Allocation Three (#6–#8 · v0.2)</td></tr>
+            <tr>
+              <td><code>pile</code></td>
+              <td>Contributed <code>shortlist</code> (upvotes, <code>cut_size</code>, strict URL sanitizer, opt-in <code>pile_contributor</code>) or shared <code>expense</code> folios (snapshotted splits).</td>
+              <td>Mixtape shortlists, trip expense tabs, human + deep-research agent teardowns</td>
+            </tr>
+            <tr>
+              <td><code>draw</code></td>
+              <td>Host-blind constrained derangement (<code>secret_santa</code> + COI exclusions) or double-blind <code>mutual</code> match, with <code>scrypt</code> codeword &amp; single-use burn recovery.</td>
+              <td>Gift exchanges, COI-free paper/promo review, Demo Day founder-investor matching</td>
+            </tr>
+            <tr>
+              <td><code>allocate</code></td>
+              <td>Sealed-bid Maximin envy-free fair division (Hungarian + Bellman-Ford lattice) with post-rounding Personal Envy-Free Proof.</td>
+              <td>Cabin room &amp; rent splits, holiday on-call shifts, shared GPU/lab slots</td>
+            </tr>
+            <tr class="tier-row"><td colspan="3">Work &amp; Multi-Agent Five (#9–#13 · v0.2)</td></tr>
+            <tr>
+              <td><code>zopa</code></td>
+              <td>Double-blind overlapping range discovery (<code>overlap_only</code> default or disclosed <code>midpoint</code>) with atomic raw-bound erasure on resolve/expiry.</td>
+              <td>B2B contract price overlap, pre-LOI M&amp;A bands, comp alignment, legal settlements</td>
+            </tr>
+            <tr>
+              <td><code>gate</code></td>
+              <td>Immutable <code>proposal_hash</code> K-of-N human sign-off with named <code>approver_slots[]</code>, reversible <code>needs_changes</code>, <code>@domain</code> OTP, and Ed25519 Signed Receipt.</td>
+              <td>Production deploy gates, break-glass key rotation, 5-team Launch Readiness Matrix</td>
+            </tr>
+            <tr>
+              <td><code>lease</code></td>
+              <td>Expiring TTL work bench with DAG <code>depends_on</code>, fenced code artifact handoffs, opt-in <code>lease_worker</code> tokens, and human <code>accept</code>/<code>reject</code>.</td>
+              <td>Multi-vendor coding-agent sprint benches (Claude Code + Cursor + Codex)</td>
+            </tr>
+            <tr>
+              <td><code>budget</code></td>
+              <td>Constrained <code>linear</code> or <code>quadratic</code> (&radic;credits) allocation across 2–20 items with deterministic <code>share_bps</code>.</td>
+              <td>Quarterly roadmap quadratic voting, grant committee funding weights</td>
+            </tr>
+            <tr>
+              <td><code>review</code></td>
+              <td>Blind multi-agent/human rubric verification bound to immutable <code>subject_hash</code> with unanimous-vs-contested diff and human tie-breaker adjudication.</td>
+              <td>Anti-sycophancy multi-model PR security audits, multi-counsel contract reviews</td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="ref-banner" style="margin-top: 20px; margin-bottom: 0;">
+        <div>
+          <h3>Explore the Work Use-Case Catalog (13 Primitives &times; 38 Playbooks)</h3>
+          <p>Filter 38 concrete work playbooks across Engineering, Procurement, VC/M&amp;A, Hiring, Product/Agencies, Legal/Security, and Research — including the <code>lease &rarr; review &rarr; gate</code> multi-agent triad and 12 ready-to-post JSON profiles.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-accent" href="./work.html">Open Work Catalog &rarr;</a>
+          <a class="btn" href="./WORK_USE_CASES.md">WORK_USE_CASES.md</a>
+        </div>
       </div>
     </section>
 
     <!-- Live Reference Implementation -->
     <section id="reference">
-      <h2>Use It Today: Live Reference Implementation</h2>
+      <h2>Use It Today: Live Reference Implementation &amp; MCP Profiles</h2>
       <p class="section-intro">
         AI assistants and developers do not need to deploy a backend to create or answer live coordination links. Connect directly to the reference implementation — zero sign-up and zero API keys required.
       </p>
@@ -1034,7 +1104,7 @@
       <div class="ref-banner">
         <div>
           <h3>Sundry — <a href="https://sundry.to" rel="noopener">https://sundry.to</a></h3>
-          <p>Production reference server for Coordination Protocol <code>v0.1-draft</code>. Implements all 5 primitives, all 12 profiles, Streamable HTTP MCP, dual-surface JSON, server-enforced <code>stage → confirm</code>, and signed webhooks.</p>
+          <p>Live reference server for Coordination Protocol. Default <code>/api/mcp</code> stays focused on everyday consumer plans; pass <code>?profile=work</code> to load the <code>v0.2</code> work &amp; multi-agent toolset (<code>zopa</code>, <code>gate</code>, <code>lease</code>, <code>budget</code>, <code>review</code>, <code>get_decision_receipt</code>) without cluttering consumer setups.</p>
         </div>
         <div class="cta-row">
           <a class="btn btn-accent" href="https://sundry.to/mcp" rel="noopener">Open MCP Playground</a>
@@ -1045,7 +1115,7 @@
       <div class="grid-2">
         <div class="code-panel">
           <div class="code-head">
-            <span>MCP Streamable HTTP Config</span>
+            <span>MCP Streamable HTTP (Consumer &amp; <code>?profile=work</code>)</span>
             <div class="code-actions">
               <a href="./server.json">server.json</a>
               <button class="copy-btn" type="button" data-copy-target="code-mcp">Copy</button>
@@ -1055,6 +1125,9 @@
   "mcpServers": {
     "sundry": {
       "url": "https://sundry.to/api/mcp"
+    },
+    "sundry-work": {
+      "url": "https://sundry.to/api/mcp?profile=work"
     }
   }
 }</code></pre>
@@ -1072,11 +1145,11 @@
 curl -s -H "Accept: application/json" \
   https://sundry.to/p/friday-ramen-club
 
-# 2. Create a board from any profile
+# 2. Create a board from any v0.2 consumer or work profile
 curl -s -X POST https://sundry.to/api/mcp/create_board \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: trip-example-001" \
-  -d @profiles/multi-block-trip.json
+  -H "Idempotency-Key: deploy-gate-example-001" \
+  -d @profiles/work/deploy-gate.json
 
 # 3. Stage a guest draft (returns human confirm_url)
 curl -s -X POST https://sundry.to/api/boards/friday-ramen-club/stage \
@@ -1087,29 +1160,58 @@ curl -s -X POST https://sundry.to/api/boards/friday-ramen-club/stage \
       </div>
 
       <div class="note-box">
-        Ready-to-paste client configs live in <a href="./examples/mcp-configs/claude-desktop.json"><code>claude-desktop.json</code></a>, <a href="./examples/mcp-configs/cursor-mcp.json"><code>cursor-mcp.json</code></a>, and <a href="./examples/mcp-configs/generic-streamable-http.json"><code>generic-streamable-http.json</code></a>. Any independent server passing the conformance suite may be added to <a href="./implementations.json"><code>implementations.json</code></a> via pull request.
+        Ready-to-paste client configs live in <code>examples/mcp-configs/</code>: consumer (<a href="./examples/mcp-configs/claude-desktop.json"><code>claude-desktop.json</code></a>, <a href="./examples/mcp-configs/cursor-mcp.json"><code>cursor-mcp.json</code></a>, <a href="./examples/mcp-configs/generic-streamable-http.json"><code>generic-streamable-http.json</code></a>) and work profile (<a href="./examples/mcp-configs/claude-code-work.json"><code>claude-code-work.json</code></a>, <a href="./examples/mcp-configs/cursor-work.json"><code>cursor-work.json</code></a>, <a href="./examples/mcp-configs/chatgpt-work.json"><code>chatgpt-work.json</code></a>, <a href="./examples/mcp-configs/generic-work-streamable-http.json"><code>generic-work-streamable-http.json</code></a>). Any independent server passing the conformance suite may be added to <a href="./implementations.json"><code>implementations.json</code></a> via pull request.
       </div>
     </section>
 
     <!-- Interactive Schema & Profile Explorer -->
     <section id="explorer">
-      <h2>Schemas &amp; 12 Protocol Profiles</h2>
+      <h2>Schemas &amp; 31 Protocol Profiles</h2>
       <p class="section-intro">
-        Inspect the Draft 2020-12 JSON Schemas and all 12 ready-to-post board recipes directly below, or open the raw JSON files.
+        Inspect the Draft 2020-12 JSON Schemas (<code>v0.2</code> + frozen <code>v0.1</code>), 19 everyday &amp; group profiles, and all 12 work profiles directly below, or open the raw JSON files.
       </p>
 
       <div class="explorer-group">
-        <p class="explorer-label">JSON Schemas (Draft 2020-12 · <code>schemas/v0.1/</code>)</p>
-        <div class="chip-row" id="schema-chips">
-          <button class="chip" type="button" data-file="schemas/v0.1/create-board.schema.json" aria-pressed="false">create-board.schema.json</button>
-          <button class="chip" type="button" data-file="schemas/v0.1/stage-request.schema.json" aria-pressed="false">stage-request.schema.json</button>
-          <button class="chip" type="button" data-file="schemas/v0.1/envelope.schema.json" aria-pressed="false">envelope.schema.json</button>
-          <button class="chip" type="button" data-file="schemas/v0.1/webhook-event.schema.json" aria-pressed="false">webhook-event.schema.json</button>
+        <p class="explorer-label">JSON Schemas — v0.2 (Draft 2020-12 · <code>schemas/v0.2/</code>)</p>
+        <div class="chip-row" id="schema-v2-chips">
+          <button class="chip" type="button" data-file="schemas/v0.2/create-board.schema.json" aria-pressed="false">v0.2/create-board.schema.json</button>
+          <button class="chip" type="button" data-file="schemas/v0.2/stage-request.schema.json" aria-pressed="false">v0.2/stage-request.schema.json</button>
+          <button class="chip" type="button" data-file="schemas/v0.2/envelope.schema.json" aria-pressed="false">v0.2/envelope.schema.json</button>
+          <button class="chip" type="button" data-file="schemas/v0.2/webhook-event.schema.json" aria-pressed="false">v0.2/webhook-event.schema.json</button>
+          <button class="chip" type="button" data-file="schemas/v0.2/decision-receipt.schema.json" aria-pressed="false">v0.2/decision-receipt.schema.json</button>
         </div>
       </div>
 
       <div class="explorer-group">
-        <p class="explorer-label">12 Board Profiles + Conditional Stage Example (<code>profiles/</code>)</p>
+        <p class="explorer-label">JSON Schemas — v0.1 Frozen (<code>schemas/v0.1/</code>)</p>
+        <div class="chip-row" id="schema-chips">
+          <button class="chip" type="button" data-file="schemas/v0.1/create-board.schema.json" aria-pressed="false">v0.1/create-board</button>
+          <button class="chip" type="button" data-file="schemas/v0.1/stage-request.schema.json" aria-pressed="false">v0.1/stage-request</button>
+          <button class="chip" type="button" data-file="schemas/v0.1/envelope.schema.json" aria-pressed="false">v0.1/envelope</button>
+          <button class="chip" type="button" data-file="schemas/v0.1/webhook-event.schema.json" aria-pressed="false">v0.1/webhook-event</button>
+        </div>
+      </div>
+
+      <div class="explorer-group">
+        <p class="explorer-label">12 Work &amp; Multi-Agent Profiles (<code>profiles/work/</code>)</p>
+        <div class="chip-row" id="work-chips">
+          <button class="chip" type="button" data-file="profiles/work/pr-blind-review.json" aria-pressed="false">pr-blind-review</button>
+          <button class="chip" type="button" data-file="profiles/work/deploy-gate.json" aria-pressed="false">deploy-gate</button>
+          <button class="chip" type="button" data-file="profiles/work/agent-task-bench.json" aria-pressed="false">agent-task-bench</button>
+          <button class="chip" type="button" data-file="profiles/work/deal-zopa.json" aria-pressed="false">deal-zopa</button>
+          <button class="chip" type="button" data-file="profiles/work/blind-vendor-rfp.json" aria-pressed="false">blind-vendor-rfp</button>
+          <button class="chip" type="button" data-file="profiles/work/ic-blind-ballot.json" aria-pressed="false">ic-blind-ballot</button>
+          <button class="chip" type="button" data-file="profiles/work/interview-debrief.json" aria-pressed="false">interview-debrief</button>
+          <button class="chip" type="button" data-file="profiles/work/roadmap-quadratic.json" aria-pressed="false">roadmap-quadratic</button>
+          <button class="chip" type="button" data-file="profiles/work/oncall-allocate.json" aria-pressed="false">oncall-allocate</button>
+          <button class="chip" type="button" data-file="profiles/work/release-stop-line.json" aria-pressed="false">release-stop-line</button>
+          <button class="chip" type="button" data-file="profiles/work/launch-readiness-matrix.json" aria-pressed="false">launch-readiness-matrix</button>
+          <button class="chip" type="button" data-file="profiles/work/term-sheet-converge.json" aria-pressed="false">term-sheet-converge</button>
+        </div>
+      </div>
+
+      <div class="explorer-group">
+        <p class="explorer-label">19 Group &amp; Everyday Profiles + Conditional Stage Example (<code>profiles/</code>)</p>
         <div class="chip-row" id="profile-chips">
           <button class="chip" type="button" data-file="profiles/date-poll.json" aria-pressed="true">date-poll</button>
           <button class="chip" type="button" data-file="profiles/bill-split.json" aria-pressed="false">bill-split</button>
@@ -1123,6 +1225,13 @@ curl -s -X POST https://sundry.to/api/boards/friday-ramen-club/stage \
           <button class="chip" type="button" data-file="profiles/group-card-chipin.json" aria-pressed="false">group-card-chipin</button>
           <button class="chip" type="button" data-file="profiles/carpool-arrivals.json" aria-pressed="false">carpool-arrivals</button>
           <button class="chip" type="button" data-file="profiles/multi-block-trip.json" aria-pressed="false">multi-block-trip</button>
+          <button class="chip" type="button" data-file="profiles/rsvp.json" aria-pressed="false">rsvp</button>
+          <button class="chip" type="button" data-file="profiles/raincheck.json" aria-pressed="false">raincheck</button>
+          <button class="chip" type="button" data-file="profiles/bracket.json" aria-pressed="false">bracket</button>
+          <button class="chip" type="button" data-file="profiles/tape.json" aria-pressed="false">tape</button>
+          <button class="chip" type="button" data-file="profiles/tab.json" aria-pressed="false">tab</button>
+          <button class="chip" type="button" data-file="profiles/hat.json" aria-pressed="false">hat</button>
+          <button class="chip" type="button" data-file="profiles/keys.json" aria-pressed="false">keys</button>
           <button class="chip" type="button" data-file="profiles/stage-conditional-example.json" aria-pressed="false">stage-conditional-example</button>
         </div>
       </div>
@@ -1143,12 +1252,12 @@ curl -s -X POST https://sundry.to/api/boards/friday-ramen-club/stage \
     <section id="conformance">
       <h2>Conformance &amp; Machine Discovery</h2>
       <p class="section-intro">
-        Verify any implementation with the zero-dependency Node.js (&ge; 18) black-box checker. Read-only mode is safe against production servers; pass <code>--write</code> against local or staging deployments to run full idempotency, <code>stage → confirm</code> <code>403</code>, and sealed-value leak scans.
+        Verify any implementation with the zero-dependency Node.js (&ge; 18) black-box checker. Read-only mode is safe against production servers; pass <code>--write</code> and <code>--work</code> against local or staging deployments to run full <code>v0.2</code> work-primitive, scoped-token <code>403</code>, receipt JWKS, and privacy leak checks.
       </p>
 
       <div class="code-panel" style="margin-bottom: 24px;">
         <div class="code-head">
-          <span>Black-Box Conformance CLI</span>
+          <span>Black-Box Conformance CLI (v0.1 + v0.2 --work)</span>
           <div class="code-actions">
             <a href="./conformance/README.md">conformance/README.md</a>
             <button class="copy-btn" type="button" data-copy-target="code-conformance">Copy</button>
@@ -1157,42 +1266,48 @@ curl -s -X POST https://sundry.to/api/boards/friday-ramen-club/stage \
         <pre><code id="code-conformance"># Safe read-only check against the live reference server
 node conformance/check.mjs https://sundry.to
 
-# Full write, stage->confirm 403, and privacy no-leak check against local/staging
-node conformance/check.mjs http://127.0.0.1:3000 --write</code></pre>
+# Full v0.1 write, stage->confirm 403, and privacy no-leak check
+node conformance/check.mjs http://127.0.0.1:3000 --write
+
+# v0.2 13-primitive &amp; work conformance suite (gate, zopa, lease, budget, review, receipts)
+node conformance/check.mjs http://127.0.0.1:3000 --write --work
+
+# Offline validation of all repo JSON schemas, profiles &amp; descriptors
+node conformance/check.mjs --local</code></pre>
       </div>
 
       <div class="dir-grid">
         <a class="dir-item" href="./spec.html">
           <span class="dir-path">spec.html · SPEC.md</span>
-          <span class="dir-desc">Typeset RFC reader (sticky TOC + section permalinks) and raw Markdown specification.</span>
+          <span class="dir-desc">Typeset RFC reader (v0.2-draft · 13 primitives) and raw Markdown specification.</span>
+        </a>
+        <a class="dir-item" href="./work.html">
+          <span class="dir-path">work.html · WORK_USE_CASES.md</span>
+          <span class="dir-desc">Complete 13-Primitive &times; 38-Playbook Work Use-Case Catalog with 12 JSON profiles.</span>
         </a>
         <a class="dir-item" href="./llms.txt">
           <span class="dir-path">llms.txt</span>
-          <span class="dir-desc">Concise machine-first routing, endpoints, and mandatory safety rules.</span>
+          <span class="dir-desc">Concise machine-first routing, endpoints (incl. <code>?profile=work</code>), and safety rules.</span>
         </a>
         <a class="dir-item" href="./llms-full.txt">
           <span class="dir-path">llms-full.txt</span>
-          <span class="dir-desc">Single-fetch handbook: all 12 intent profiles, MCP/REST payloads, and safety rules.</span>
+          <span class="dir-desc">Single-fetch handbook: all 31 profiles, MCP/REST payloads, and safety rules.</span>
         </a>
         <a class="dir-item" href="./implementations.json">
           <span class="dir-path">implementations.json</span>
-          <span class="dir-desc">Directory of conformant servers with <code>agent_quickstart</code> and <code>intent_routing[]</code>.</span>
+          <span class="dir-desc">Directory of conformant servers with consumer + <code>work_intent_routing[]</code>.</span>
         </a>
         <a class="dir-item" href="./server.json">
           <span class="dir-path">server.json</span>
-          <span class="dir-desc">MCP Registry descriptor for the live Sundry reference server.</span>
+          <span class="dir-desc">MCP Registry descriptor documenting default and <code>?profile=work</code> remotes.</span>
         </a>
         <a class="dir-item" href="./skills/coordination-protocol/SKILL.md">
           <span class="dir-path">skills/coordination-protocol/SKILL.md</span>
           <span class="dir-desc">Drop-in skill for Claude Code, Cursor, Codex, and Antigravity.</span>
         </a>
         <a class="dir-item" href="./AGENTS.md">
-          <span class="dir-path">AGENTS.md</span>
-          <span class="dir-desc">Repository onboarding guide for coding agents.</span>
-        </a>
-        <a class="dir-item" href="./CLAUDE.md">
-          <span class="dir-path">CLAUDE.md</span>
-          <span class="dir-desc">Root-level guide for Claude Code and compatible tools.</span>
+          <span class="dir-path">AGENTS.md · CLAUDE.md</span>
+          <span class="dir-desc">Repository onboarding guides for coding agents and implementers.</span>
         </a>
         <a class="dir-item" href="./GOVERNANCE.md">
           <span class="dir-path">GOVERNANCE.md</span>
@@ -1205,11 +1320,12 @@ node conformance/check.mjs http://127.0.0.1:3000 --write</code></pre>
   <footer>
     <div class="wrap footer-inner">
       <div>
-        <strong>Coordination Protocol</strong> (<code>v0.1-draft</code>) · Specification prose: <a href="./LICENSE-SPEC">CC BY 4.0</a> · Schemas, profiles &amp; conformance suite: <a href="./LICENSE">MIT</a>
+        <strong>Coordination Protocol</strong> (<code>v0.2-draft</code>) · Specification prose: <a href="./LICENSE-SPEC">CC BY 4.0</a> · Schemas, profiles &amp; conformance suite: <a href="./LICENSE">MIT</a>
       </div>
       <div class="footer-links">
         <a href="https://github.com/coordinationprotocol/spec" rel="noopener">GitHub</a>
         <a href="./spec.html">Specification</a>
+        <a href="./work.html">Work Catalog</a>
         <a href="./GOVERNANCE.md">Governance</a>
         <a href="mailto:hello@coordinationprotocol.org">hello@coordinationprotocol.org</a>
         <a href="https://sundry.to" rel="noopener">Sundry Reference Server</a>

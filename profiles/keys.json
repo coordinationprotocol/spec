@@ -1,0 +1,38 @@
+{
+  "title": "Tahoe Cabin Room & Rent Split",
+  "subtitle": "Seal what each room is worth to you — solved with Maximin envy-free pricing and a Personal Envy-Free Proof.",
+  "theme": "keys",
+  "host_name": "Alex",
+  "known_participants": ["Alex", "Priya", "Sam", "Devon"],
+  "blocks": [
+    {
+      "id": "cabin-info",
+      "type": "context",
+      "heading": "Total Rent",
+      "entries": [
+        { "label": "Weekend Total", "value": "$1,600 across 4 bedrooms" },
+        { "label": "Fairness", "value": "Bids stay sealed until all 4 submit; everyone gets a Personal Envy-Free Proof" }
+      ]
+    },
+    {
+      "id": "rooms",
+      "type": "allocate",
+      "heading": "Bedrooms",
+      "total_cents": 160000,
+      "currency": "USD",
+      "visibility": "sealed_until_reveal",
+      "allow_negative_price": false,
+      "reveal_bids": true,
+      "reveal_policy": {
+        "trigger": "quorum",
+        "quorum_count": 4
+      },
+      "rooms": [
+        { "id": "primary", "label": "Primary King Suite", "detail": "En-suite bath + deck access" },
+        { "id": "lakeview", "label": "Lakeview Queen", "detail": "Upstairs corner window, shared bath" },
+        { "id": "pine", "label": "Pine Room (Full)", "detail": "Downstairs quiet room" },
+        { "id": "loft", "label": "Open Loft Bunks", "detail": "Two twin bunks above living room" }
+      ]
+    }
+  ]
+}

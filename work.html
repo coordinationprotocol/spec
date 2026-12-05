@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work Use-Case Catalog (13 Primitives &times; 38 Playbooks) — Coordination Protocol</title>
+  <meta name="description" content="Complete Work Use-Case Catalog for Coordination Protocol v0.2: how all 13 atomic primitives power 38 cross-company and multi-agent work playbooks across engineering, procurement, VC/M&A, hiring, product, legal, and research.">
+  <link rel="canonical" href="https://coordinationprotocol.org/work">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="theme-color" content="#1b5246">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Coordination Protocol">
+  <meta property="og:url" content="https://coordinationprotocol.org/work">
+  <meta property="og:title" content="Work Use-Case Catalog — 13 Primitives &times; 38 Playbooks">
+  <meta property="og:description" content="How cross-company teams and multi-agent coding/audit loops use all 13 Coordination Protocol v0.2 primitives — including the lease, review, and gate execution triad.">
+  <meta property="og:image" content="https://coordinationprotocol.org/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Work Use-Case Catalog — Coordination Protocol v0.2">
+  <meta name="twitter:description" content="13 Atomic Primitives &times; 38 Concrete Work Playbooks across 7 domains and multi-agent topologies.">
+  <meta name="twitter:image" content="https://coordinationprotocol.org/og.png">
+  <link rel="alternate" type="text/markdown" href="/WORK_USE_CASES.md" title="Raw Markdown Work Use-Case Catalog">
+  <link rel="alternate" type="text/markdown" href="/SPEC.md" title="Coordination Protocol Specification v0.2-draft">
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-subtle: #f4f2ec;
+      --ink: #171715;
+      --muted: #595750;
+      --border: #e4e1d9;
+      --border-strong: #cec8ba;
+      --accent: #1b5246;
+      --accent-soft: #ebf4f1;
+      --accent-border: #bed9d0;
+      --amber: #8f5310;
+      --amber-soft: #fdf5e7;
+      --amber-border: #ead3ab;
+      --code-bg: #151715;
+      --code-ink: #f1efe9;
+      --code-muted: #9c9990;
+      --radius: 9px;
+      --max-w: 1040px;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+      --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+    a:hover { text-decoration-thickness: 2px; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: var(--surface-subtle);
+      padding: 0.1em 0.34em;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 58px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .brand-mono { font-family: var(--mono); font-size: 13.5px; }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover, nav a.current { color: var(--ink); font-weight: 500; }
+
+    .hero {
+      padding: 52px 0 42px;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4.2vw, 2.95rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      margin: 0 0 16px;
+    }
+    .lead {
+      font-size: 1.07rem;
+      color: var(--muted);
+      max-width: 72ch;
+      margin: 0 0 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn:hover { background: var(--surface-subtle); border-color: var(--ink); text-decoration: none; }
+    .btn-primary { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .btn-primary:hover { background: #2f2f2b; color: #ffffff; }
+    .btn-accent { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-accent:hover { background: #154037; border-color: #154037; color: #ffffff; }
+
+    section {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-of-type { border-bottom: none; }
+    h2 {
+      font-family: var(--serif);
+      font-size: 1.54rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+    .section-intro {
+      color: var(--muted);
+      margin: 0 0 24px;
+      max-width: 74ch;
+    }
+
+    /* Diagram card */
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 14px;
+      overflow-x: auto;
+    }
+    .diagram-card svg {
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      display: block;
+    }
+    .diagram-caption {
+      margin: 12px 0 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: var(--surface-subtle);
+      font-weight: 600;
+    }
+    .tier-row td {
+      background: var(--surface-subtle);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 600;
+      padding: 7px 14px;
+    }
+    .pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      margin: 0 3px 3px 0;
+    }
+    .pill-work {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .pill-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    /* Filter bar */
+    .filter-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 22px;
+    }
+    .filter-group { margin-bottom: 12px; }
+    .filter-group:last-child { margin-bottom: 0; }
+    .filter-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Domain sections & playbook cards */
+    .domain-block { margin-bottom: 34px; }
+    .domain-block:last-child { margin-bottom: 0; }
+    .domain-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .domain-head h3 {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      margin: 0;
+    }
+    .domain-count {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .playbook-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .playbook {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .playbook-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pb-id {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .pb-profile {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-decoration: none;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .pb-profile:hover { text-decoration: underline; }
+    .playbook h4 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.32;
+    }
+    .pb-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .pb-meta strong { color: var(--ink); font-weight: 600; }
+    .pb-loop {
+      margin: 2px 0 0;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .pb-loop strong { color: var(--ink); }
+
+    /* Code panel */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .code-panel {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid #2b2c28;
+      display: flex;
+      flex-direction: column;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 14px;
+      background: #1f211e;
+      border-bottom: 1px solid #2d302b;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--code-muted);
+    }
+    .code-actions { display: flex; align-items: center; gap: 8px; }
+    .code-actions a { color: #c8d9d4; text-decoration: none; font-size: 11.5px; }
+    .code-actions a:hover { text-decoration: underline; }
+    .copy-btn {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: #2c2e2a;
+      color: var(--code-ink);
+      border: 1px solid #42453f;
+      border-radius: 4px;
+      padding: 3px 9px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #3a3d37; }
+    pre {
+      margin: 0;
+      padding: 15px 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.2px;
+      line-height: 1.54;
+      tab-size: 2;
+    }
+    .explorer-viewer pre { max-height: 440px; overflow-y: auto; }
+    pre code { background: none; border: none; padding: 0; color: inherit; font-size: inherit; }
+
+    .note-box {
+      margin-top: 16px;
+      padding: 13px 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 44px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-links a { color: var(--muted); }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 780px) {
+      .playbook-grid, .grid-2 { grid-template-columns: 1fr; }
+      .hero { padding: 38px 0 30px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-bar">
+      <a class="brand" href="./index.html">
+        <span class="brand-mono">coordinationprotocol.org</span>
+        <span class="badge">v0.2-draft</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="./index.html">Overview</a>
+        <a href="./spec.html">Specification</a>
+        <a class="current" href="./work.html">Work Catalog</a>
+        <a href="#triad">Agentic Triad</a>
+        <a href="#matrix">13 Primitives</a>
+        <a href="#playbooks">38 Playbooks</a>
+        <a href="#work-profiles">12 JSON Profiles</a>
+        <a href="#mcp-work">MCP Setup</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <p class="eyebrow">Work &amp; Multi-Agent Catalog · Coordination Protocol v0.2</p>
+      <h1>13 Primitives &times; 38 Work Playbooks</h1>
+      <p class="lead">
+        Internal SaaS assumes everyone shares one tenant and one trust boundary. When work crosses a wall — Company A &harr; Company B, founders &harr; investors &harr; outside counsel, or Claude Code &harr; Cursor &harr; Codex &harr; human leads — teams need zero-account capability links with server-enforced blindness, immutable hashes, and offline-verifiable Signed Decision Receipts.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#playbooks">Browse All 38 Playbooks</a>
+        <a class="btn btn-accent" href="#mcp-work">Connect MCP <code>?profile=work</code></a>
+        <a class="btn" href="./WORK_USE_CASES.md">Raw WORK_USE_CASES.md</a>
+        <a class="btn" href="./spec.html">Read v0.2 Spec</a>
+      </div>
+    </div>
+
+    <!-- Triad -->
+    <section id="triad">
+      <h2>The Multi-Agent Execution Triad: <code>lease &rarr; review &rarr; gate</code></h2>
+      <p class="section-intro">
+        Three <code>v0.2</code> primitives compose via loop-bounded <code>on_lock_spawn</code> so heterogeneous coding, research, and audit agents execute in parallel while humans retain unbypassable acceptance, tie-breaker, and final sign-off authority.
+      </p>
+      <div class="diagram-card">
+        <svg viewBox="0 0 960 218" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Multi-agent execution triad showing lease task bench flowing into blind review audit flowing into immutable human gate and Ed25519 Signed Decision Receipt">
+          <defs>
+            <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1b5246"/>
+            </marker>
+          </defs>
+          <!-- Stage 1: lease -->
+          <rect x="14" y="16" width="276" height="184" rx="9" fill="#ffffff" stroke="#1b5246" stroke-width="1.4"/>
+          <text x="30" y="39" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#1b5246">1 · PRIMITIVE #11 · LEASE</text>
+          <text x="30" y="61" font-family="Georgia, serif" font-size="16" font-weight="600" fill="#171715">Parallel Work Bench</text>
+          <text x="30" y="83" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="#595750">DAG depends_on + atomic TTL recovery</text>
+          <text x="30" y="102" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="#595750">Claude · Cursor · Codex via sact_...</text>
+          <rect x="30" y="118" width="244" height="24" rx="5" fill="#ebf4f1" stroke="#bed9d0"/>
+          <text x="152" y="134" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1b5246">sact_... lease_worker (1 key/token)</text>
+          <rect x="30" y="150" width="244" height="34" rx="5" fill="#fdf5e7" stroke="#ead3ab"/>
+          <text x="152" y="171" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#8f5310">Human lead: accept / reject in browser</text>
+
+          <!-- Arrow 1 -> 2 -->
+          <line x1="292" y1="108" x2="338" y2="108" stroke="#1b5246" stroke-width="1.6" marker-end="url(#arr-g)"/>
+          <text x="315" y="96" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#1b5246">spawn</text>
+
+          <!-- Stage 2: review -->
+          <rect x="342" y="16" width="276" height="184" rx="9" fill="#ffffff" stroke="#1b5246" stroke-width="1.4"/>
+          <text x="358" y="39" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#1b5246">2 · PRIMITIVE #13 · REVIEW</text>
+          <text x="358" y="61" font-family="Georgia, serif" font-size="16" font-weight="600" fill="#171715">Blind Multi-Model Audit</text>
+          <text x="358" y="83" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="#595750">Immutable subject_hash · sealed rubric</text>
+          <text x="358" y="102" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="#595750">Zero sycophancy &rarr; contested diff</text>
+          <rect x="358" y="118" width="244" height="24" rx="5" fill="#ebf4f1" stroke="#bed9d0"/>
+          <text x="480" y="134" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1b5246">sact_... review_auditor (1 slot/token)</text>
+          <rect x="358" y="150" width="244" height="34" rx="5" fill="#fdf5e7" stroke="#ead3ab"/>
+          <text x="480" y="171" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.5" font-weight="600" fill="#8f5310">Human tie-breaker: adjudicate in browser</text>
+
+          <!-- Arrow 2 -> 3 -->
+          <line x1="620" y1="108" x2="666" y2="108" stroke="#1b5246" stroke-width="1.6" marker-end="url(#arr-g)"/>
+          <text x="643" y="96" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#1b5246">passed</text>
+
+          <!-- Stage 3: gate -->
+          <rect x="670" y="16" width="276" height="184" rx="9" fill="#ffffff" stroke="#171715" stroke-width="1.5"/>
+          <text x="686" y="39" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#8f5310">3 · PRIMITIVE #10 · GATE</text>
+          <text x="686" y="61" font-family="Georgia, serif" font-size="16" font-weight="600" fill="#171715">Immutable K-of-N Sign-Off</text>
+          <text x="686" y="83" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="#595750">proposal_hash + @company.com OTP</text>
+          <text x="686" y="102" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" fill="#595750">Agents &amp; sact_... refused (HTTP 403)</text>
+          <rect x="686" y="118" width="244" height="24" rx="5" fill="#171715"/>
+          <text x="808" y="134" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#ffffff">human_confirm_only forever</text>
+          <rect x="686" y="150" width="244" height="34" rx="5" fill="#ebf4f1" stroke="#bed9d0"/>
+          <text x="808" y="171" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#1b5246">Ed25519 Receipt + gate.cleared</text>
+        </svg>
+        <div class="diagram-caption">
+          <span>Untrusted text at every step is explicitly fenced: <code>artifact_provenance</code> &rarr; <code>subject_provenance</code> / <code>review_provenance</code> &rarr; <code>proposal_provenance</code>.</span>
+          <a href="./spec.html#s6-6-scoped-tokens">Read §6.6 Scoped Agent Tokens &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- View A: 13-Primitive Master Index -->
+    <section id="matrix">
+      <h2>View A: All 13 Primitives at Work</h2>
+      <p class="section-intro">
+        Every primitive in Coordination Protocol <code>v0.2</code> — including the original 8 built for social plans — pulls heavy weight across cross-company and multi-agent work.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Primitive</th>
+              <th>Modes &amp; Privacy Used at Work</th>
+              <th>Top Work Use Cases</th>
+              <th>Trust Boundary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="tier-row"><td colspan="5">Core Five Primitives (v0.1 + v0.2 Refinements)</td></tr>
+            <tr>
+              <td>1</td>
+              <td><code>context</code></td>
+              <td><code>entries[]</code> + <code>guardrails</code></td>
+              <td>Incident war-room pinboard, deal-room baseline terms, RFP budget ceiling, prompt-fenced agent spec</td>
+              <td>Host-authored read-only facts; always fenced below <code>assistant_guide</code></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><code>claim</code></td>
+              <td><code>exclusive</code> (holds), <code>fractional</code>, <code>condition</code></td>
+              <td>PR review queue, QA browser matrix, booth/dinner shifts, agency event splits, conditional shift handoffs</td>
+              <td><code>human_confirm_only</code> (bounded short holds)</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><code>vote</code></td>
+              <td><code>tri_state</code>, <code>ranked</code>, <code>silent_veto</code>, <code>duel</code>, <code>threshold_only</code>, <code>condition</code></td>
+              <td>Cross-org exec scheduling, blind RFC/IC/hiring ballots, naming knockouts, release stop-the-line red button, consortium tipping points</td>
+              <td><code>human_confirm_only</code>; <code>threshold_only</code> purges on cutoff</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><code>pool</code></td>
+              <td><code>group_goal</code>, <code>prorated_split</code></td>
+              <td>Multi-org OSS bounty &amp; audit pledges, consortium cost-sharing tracker, client offsite dinner split</td>
+              <td><code>human_confirm_only</code>; informational only (never moves money)</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><code>collect</code></td>
+              <td><code>open</code>, <code>host_only</code>, <code>sealed_until_reveal</code> + <code>reveal_audience: "host_only"</code>, <code>aggregate_only</code> (&ge;5 stats), <code>allowed_values</code></td>
+              <td>Blind multi-vendor RFPs (auto-locks on unseal), Fibonacci Planning Poker &amp; Fermi calibration, anonymous burnout pulses, private COI/W-9 forms</td>
+              <td><code>human_confirm_only</code>; projection-enforced redaction</td>
+            </tr>
+            <tr class="tier-row"><td colspan="5">Group &amp; Allocation Primitives (#6–#8)</td></tr>
+            <tr>
+              <td>6</td>
+              <td><code>pile</code></td>
+              <td><code>shortlist</code> (upvotes, <code>cut_size</code>, URL allowlist), <code>expense</code> (<code>split_between</code>)</td>
+              <td>Human + deep-research agent competitive teardown, bug-bash triage, board Q&amp;A curation, multi-agency offsite expense folio</td>
+              <td>Opt-in <code>sact_...</code> <code>pile_contributor</code> on <code>shortlist</code> <code>add_item</code> only</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td><code>draw</code></td>
+              <td><code>secret_santa</code> (COI exclusions), <code>mutual</code> (<code>max_picks</code>)</td>
+              <td>Conflict-free peer code, paper, grant &amp; promo review assignment; Demo Day Founder &harr; Investor &amp; Mentor &harr; Mentee double-blind match</td>
+              <td><code>human_confirm_only</code> + <code>strictBinding</code> + host-blind reveal</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td><code>allocate</code></td>
+              <td>Sealed-bid Maximin envy-free + <code>allow_negative_price</code></td>
+              <td>Holiday on-call shift rotation (with comp-time credits), GPU cluster / lab microscope prime-time slots, expo booth selection</td>
+              <td><code>human_confirm_only</code> + <code>strictBinding</code> + Personal Envy-Free Proof</td>
+            </tr>
+            <tr class="tier-row"><td colspan="5">Work &amp; Multi-Agent Primitives (#9–#13 · v0.2)</td></tr>
+            <tr>
+              <td>9</td>
+              <td><code>zopa</code></td>
+              <td>Bilateral &amp; multilateral range overlap, <code>overlap_only</code> / <code>midpoint</code>, atomic purge</td>
+              <td>B2B contract price discovery, pre-LOI M&amp;A valuation check, executive comp band alignment, legal dispute settlement range</td>
+              <td><code>human_confirm_only</code> + <code>strictBinding</code>; raw bounds erased atomically</td>
+            </tr>
+            <tr>
+              <td>10</td>
+              <td><code>gate</code></td>
+              <td>Immutable <code>proposal_hash</code>, K-of-N <code>approver_slots[]</code>, <code>allow_needs_changes</code>, verified domains, Signed Receipt</td>
+              <td>Prod deploy &amp; migration sign-off, high-risk agent payout/IAM checkpoint, bilateral B2B contract sign-off, 5-team Launch Readiness Matrix</td>
+              <td>Permanently <strong><code>human_confirm_only</code></strong> (<code>403</code> for assistants &amp; <code>sact_...</code>)</td>
+            </tr>
+            <tr>
+              <td>11</td>
+              <td><code>lease</code></td>
+              <td>Atomic TTL <code>acquire</code>/<code>heartbeat</code>/<code>submit_artifact</code>, DAG <code>depends_on</code>, <code>code_allowlist</code></td>
+              <td>Multi-vendor coding-agent sprint bench (Claude Code + Cursor + Codex), deep-research fan-out, distributed eval sharding, contractor deliverables</td>
+              <td>Opt-in <code>sact_...</code> <code>lease_worker</code>; <code>accept</code>/<code>reject</code> strictly host browser</td>
+            </tr>
+            <tr>
+              <td>12</td>
+              <td><code>budget</code></td>
+              <td><code>linear</code> &amp; <code>quadratic</code> (&radic;c) credits, <code>sealed_until_reveal</code>, <code>aggregate_only</code></td>
+              <td>Quarterly roadmap quadratic voting, grant &amp; R&amp;D committee weights, conference agenda time-boxing, ML infra priority weighting</td>
+              <td><code>human_confirm_only</code> + <code>strictBinding</code> on sealed/aggregate</td>
+            </tr>
+            <tr>
+              <td>13</td>
+              <td><code>review</code></td>
+              <td>Immutable <code>subject_hash</code>, sealed rubric verdicts, deterministic unanimous-vs-contested diff</td>
+              <td>Multi-model blind PR &amp; security audit, multi-counsel + legal-AI contract clause audit, M&amp;A diligence cross-checking, multi-lab scientific replication</td>
+              <td>Opt-in <code>sact_...</code> <code>review_auditor</code> (1 slot/token); tie-breaker strictly host browser</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- View B: 7 Domains x 38 Playbooks -->
+    <section id="playbooks">
+      <h2>View B: 7 Work Domains &times; 38 Concrete Playbooks</h2>
+      <p class="section-intro">
+        Filter all 38 playbooks by domain or by atomic primitive to see exact modes, multi-player topologies, and human &harr; agent loops.
+      </p>
+
+      <div class="filter-panel" aria-label="Playbook filters">
+        <div class="filter-group">
+          <div class="filter-label">
+            <span>Filter by Domain</span>
+            <span id="pb-counter">Showing 38 of 38 playbooks</span>
+          </div>
+          <div class="chip-row" id="domain-filters">
+            <button class="chip" type="button" data-domain="all" aria-pressed="true">All 7 Domains (38)</button>
+            <button class="chip" type="button" data-domain="d1" aria-pressed="false">1. Engineering &amp; Coding Agents (6)</button>
+            <button class="chip" type="button" data-domain="d2" aria-pressed="false">2. Sales, Procurement &amp; RFPs (6)</button>
+            <button class="chip" type="button" data-domain="d3" aria-pressed="false">3. VC, Boards &amp; M&amp;A (5)</button>
+            <button class="chip" type="button" data-domain="d4" aria-pressed="false">4. Hiring &amp; Peer Review (5)</button>
+            <button class="chip" type="button" data-domain="d5" aria-pressed="false">5. Product, Design &amp; Agencies (5)</button>
+            <button class="chip" type="button" data-domain="d6" aria-pressed="false">6. Legal, Security &amp; Governance (5)</button>
+            <button class="chip" type="button" data-domain="d7" aria-pressed="false">7. Ops, Events &amp; Research (6)</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label"><span>Filter by Primitive</span></div>
+          <div class="chip-row" id="prim-filters">
+            <button class="chip" type="button" data-prim="all" aria-pressed="true">Any Primitive</button>
+            <button class="chip" type="button" data-prim="context" aria-pressed="false">context</button>
+            <button class="chip" type="button" data-prim="claim" aria-pressed="false">claim</button>
+            <button class="chip" type="button" data-prim="vote" aria-pressed="false">vote</button>
+            <button class="chip" type="button" data-prim="pool" aria-pressed="false">pool</button>
+            <button class="chip" type="button" data-prim="collect" aria-pressed="false">collect</button>
+            <button class="chip" type="button" data-prim="pile" aria-pressed="false">pile</button>
+            <button class="chip" type="button" data-prim="draw" aria-pressed="false">draw</button>
+            <button class="chip" type="button" data-prim="allocate" aria-pressed="false">allocate</button>
+            <button class="chip" type="button" data-prim="zopa" aria-pressed="false">zopa</button>
+            <button class="chip" type="button" data-prim="gate" aria-pressed="false">gate</button>
+            <button class="chip" type="button" data-prim="lease" aria-pressed="false">lease</button>
+            <button class="chip" type="button" data-prim="budget" aria-pressed="false">budget</button>
+            <button class="chip" type="button" data-prim="review" aria-pressed="false">review</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Domain 1 -->
+      <div class="domain-block" data-domain-section="d1">
+        <div class="domain-head">
+          <h3>Domain 1: Software Engineering, DevOps &amp; Multi-Agent Coding Swarms</h3>
+          <span class="domain-count">6 Playbooks · D1.1–D1.6</span>
+        </div>
+        <div class="playbook-grid">
+          <article class="playbook" data-domain="d1" data-prims="context,lease">
+            <div class="playbook-top">
+              <span class="pb-id">D1.1</span>
+              <a class="pb-profile" href="./profiles/work/agent-task-bench.json">agent-task-bench.json</a>
+            </div>
+            <h4>Heterogeneous Multi-Vendor Coding-Agent Sprint Bench</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">lease</span><span class="pill pill-amber">sact_... lease_worker</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 1 Human Tech Lead + 3 Coding Agents (Claude Code, Cursor, Codex).</p>
+            <p class="pb-loop"><strong>Loop:</strong> Agents acquire DAG-ordered slices with 15-min TTL heartbeats and submit fenced PR links + hashes. Crashed laptops auto-release (<code>lease.expired</code>); Tech Lead taps <code>accept</code> in browser to unlock dependents.</p>
+          </article>
+
+          <article class="playbook" data-domain="d1" data-prims="context,review,gate">
+            <div class="playbook-top">
+              <span class="pb-id">D1.2</span>
+              <a class="pb-profile" href="./profiles/work/pr-blind-review.json">pr-blind-review.json</a>
+            </div>
+            <h4>Anti-Sycophancy Multi-Model PR &amp; Security Audit</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">review</span><span class="pill pill-work">gate</span><span class="pill pill-amber">review_auditor</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 1 Staff Security Engineer + 3 Independent Audit Models (Claude, Codex, Gemini).</p>
+            <p class="pb-loop"><strong>Loop:</strong> Models submit sealed rubric verdicts + line citations via 1-slot tokens completely blind to peers. Quorum reveals an exact unanimous-vs-contested diff; human adjudicates disputes in browser before spawning a deploy <code>gate</code>.</p>
+          </article>
+
+          <article class="playbook" data-domain="d1" data-prims="context,gate">
+            <div class="playbook-top">
+              <span class="pb-id">D1.3</span>
+              <a class="pb-profile" href="./profiles/work/deploy-gate.json">deploy-gate.json</a>
+            </div>
+            <h4>Immutable Production Deploy &amp; Schema-Migration Gate</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">gate</span><span class="pill pill-amber">Ed25519 Receipt</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 1 Release Agent + 3 Human Approvers (<code>@acme.com</code>).</p>
+            <p class="pb-loop"><strong>Loop:</strong> Release agent opens a <code>proposal_hash</code>-bound 2-of-3 gate and subscribes to <code>gate.cleared</code>. Assistants summarize fenced risk but get <code>403</code> on approval; humans verify domain OTP and approve in browser, producing an offline-verifiable receipt for CI.</p>
+          </article>
+
+          <article class="playbook" data-domain="d1" data-prims="context,vote">
+            <div class="playbook-top">
+              <span class="pb-id">D1.4</span>
+              <a class="pb-profile" href="./profiles/work/release-stop-line.json">release-stop-line.json</a>
+            </div>
+            <h4>"Stop the Line" Release Red Button</h4>
+            <div><span class="pill">context</span><span class="pill">vote · threshold_only</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 6 Engineering/Product Leads + 1 CI Webhook Subscriber.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Check-in mode hides "Keep it on" vs. "Hold launch" identically in check-in count. If 2+ pull the cord, the board locks as held and pauses CI with zero names revealed; below-threshold pulls delete permanently at cutoff.</p>
+          </article>
+
+          <article class="playbook" data-domain="d1" data-prims="vote,collect">
+            <div class="playbook-top"><span class="pb-id">D1.5</span></div>
+            <h4>Blind RFC Architecture Vote &amp; Fibonacci Planning Poker</h4>
+            <div><span class="pill">vote · ranked</span><span class="pill">collect · allowed_values + summary_stats</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 7 Engineers + Optional Coding Assistants.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Assistants inspect the RFC repo locally and stage Fibonacci complexity estimates + tradeoff notes; humans confirm in browser. Ranked choices and R-7 <code>min / p25 / median / p75 / max</code> unseal simultaneously at quorum 7/7.</p>
+          </article>
+
+          <article class="playbook" data-domain="d1" data-prims="context,allocate">
+            <div class="playbook-top">
+              <span class="pb-id">D1.6</span>
+              <a class="pb-profile" href="./profiles/work/oncall-allocate.json">oncall-allocate.json</a>
+            </div>
+            <h4>Envy-Free Holiday &amp; Weekend On-Call Allocation</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">allocate</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 4–8 SREs + Optional Personal Calendar Assistants.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Assistants check private travel calendars locally and stage sealed shift valuations without exposing family plans. Server solves Maximin envy-free shifts + comp-time offsets with a Personal Envy-Free Proof per SRE.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Domain 2 -->
+      <div class="domain-block" data-domain-section="d2">
+        <div class="domain-head">
+          <h3>Domain 2: B2B Sales, Procurement, Partnerships &amp; Vendor RFPs</h3>
+          <span class="domain-count">6 Playbooks · D2.1–D2.6</span>
+        </div>
+        <div class="playbook-grid">
+          <article class="playbook" data-domain="d2" data-prims="context,zopa">
+            <div class="playbook-top">
+              <span class="pb-id">D2.1</span>
+              <a class="pb-profile" href="./profiles/work/deal-zopa.json">deal-zopa.json</a>
+            </div>
+            <h4>Double-Blind B2B Contract Price Overlap</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">zopa · overlap_only</span><span class="pill pill-amber">@domain OTP</span></div>
+            <p class="pb-meta"><strong>Players:</strong> Buyer VP + Procurement Agent &harr; Seller VP + Deal-Desk Agent.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Agents stage sealed bounds from internal pricing guardrails; both VPs verify work domains and confirm in browser. Server emits strictly <code>{ overlap: true | false }</code> and deletes both raw numbers atomically.</p>
+          </article>
+
+          <article class="playbook" data-domain="d2" data-prims="context,collect">
+            <div class="playbook-top">
+              <span class="pb-id">D2.2</span>
+              <a class="pb-profile" href="./profiles/work/blind-vendor-rfp.json">blind-vendor-rfp.json</a>
+            </div>
+            <h4>Blind-Until-Deadline Multi-Vendor RFP</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">collect · reveal_audience: host_only</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 1 Buyer Lead + 6 Competing Vendors (Zero Portal Accounts).</p>
+            <p class="pb-loop"><strong>Loop:</strong> Vendor assistants stage structured fee/timeline/risk bids for partner confirmation. Not even the buyer can peek before deadline; unsealing locks the RFP permanently (zero bid-shopping) and shows quotes strictly to the buyer.</p>
+          </article>
+
+          <article class="playbook" data-domain="d2" data-prims="context,vote">
+            <div class="playbook-top"><span class="pb-id">D2.3</span></div>
+            <h4>4-Executive Cross-Company Panel Scheduling</h4>
+            <div><span class="pill">context</span><span class="pill">vote · tri_state</span><span class="pill">calendar.ics</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 2 Execs on Mobile + 2 Execs via Personal AI (Claude / ChatGPT).</p>
+            <p class="pb-loop"><strong>Loop:</strong> Half tap directly on phones; half let personal AI check private calendars via local MCP and stage votes without sharing busy-times across companies. Locking generates a clean <code>.ics</code> invite.</p>
+          </article>
+
+          <article class="playbook" data-domain="d2" data-prims="context,vote,pool">
+            <div class="playbook-top"><span class="pb-id">D2.4</span></div>
+            <h4>Consortium Group-Buy &amp; Joint Pilot Tipping Point</h4>
+            <div><span class="pill">context</span><span class="pill">vote · condition</span><span class="pill">pool · group_goal</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 5 External VP/CFOs + Procurement Assistants.</p>
+            <p class="pb-loop"><strong>Loop:</strong> CFOs confirm conditional commitments (<em>"in only if &ge;4 verified companies join and share &le;$50k"</em>). Commitments remain <code>pending_condition</code> until the 4th confirms, unlocking atomically with a Signed Receipt.</p>
+          </article>
+
+          <article class="playbook" data-domain="d2" data-prims="context,vote,zopa,gate">
+            <div class="playbook-top">
+              <span class="pb-id">D2.5</span>
+              <a class="pb-profile" href="./profiles/work/term-sheet-converge.json">term-sheet-converge.json</a>
+            </div>
+            <h4>Cross-Org Commercial Term Sheet Convergence</h4>
+            <div><span class="pill">context</span><span class="pill">vote · allow_proposals</span><span class="pill pill-work">zopa</span><span class="pill pill-work">gate</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 2 Deal Leads + 2 Commercial Assistants.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Counterparty's assistant stages bounded counter-proposals on commercial clauses alongside a double-blind fee <code>zopa</code>; once aligned, <code>on_lock_spawn</code> spawns an immutable bilateral <code>gate</code> for final Ed25519 receipt sign-off.</p>
+          </article>
+
+          <article class="playbook" data-domain="d2" data-prims="gate">
+            <div class="playbook-top"><span class="pb-id">D2.6</span></div>
+            <h4>Bilateral Partner Co-Marketing / Launch Sign-Off Gate</h4>
+            <div><span class="pill pill-work">gate · allow_needs_changes</span><span class="pill pill-amber">@domain OTP</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 2 Cross-Org Comms Leads + PR Agency Coordinator.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Agency binds the gate to the exact final copy SHA-256. Reversible <code>needs_changes</code> captures quote tweaks; verified domains approve the final hash and archive the offline Signed Receipt before publish.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Domain 3 -->
+      <div class="domain-block" data-domain-section="d3">
+        <div class="domain-head">
+          <h3>Domain 3: Venture Capital, Boards, M&amp;A &amp; Corporate Finance</h3>
+          <span class="domain-count">5 Playbooks · D3.1–D3.5</span>
+        </div>
+        <div class="playbook-grid">
+          <article class="playbook" data-domain="d3" data-prims="context,vote,collect">
+            <div class="playbook-top">
+              <span class="pb-id">D3.1</span>
+              <a class="pb-profile" href="./profiles/work/ic-blind-ballot.json">ic-blind-ballot.json</a>
+            </div>
+            <h4>Anti-Anchoring Investment Committee (IC) Conviction Ballot</h4>
+            <div><span class="pill">context</span><span class="pill">vote · sealed</span><span class="pill">collect · summary_stats</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 5 GP/Partners + 1 Fund Diligence Agent.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Partners dictate raw thesis notes to personal assistants to stage crisp bull/bear bullets, then confirm in browser. Neither the Managing Partner nor the diligence agent sees a single score until 5/5 seal at 10 AM.</p>
+          </article>
+
+          <article class="playbook" data-domain="d3" data-prims="zopa">
+            <div class="playbook-top"><span class="pb-id">D3.2</span></div>
+            <h4>Pre-LOI M&amp;A Valuation &amp; Earn-Out Range Discovery</h4>
+            <div><span class="pill pill-work">zopa · currency + date_epoch_days</span></div>
+            <p class="pb-meta"><strong>Players:</strong> Founder CEO &harr; Acquirer CorpDev VP.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Dual <code>zopa</code> blocks test valuation and closing-window overlap before engaging M&amp;A counsel. Both confirm directly in browser; server returns binary overlap and purges raw bounds immediately.</p>
+          </article>
+
+          <article class="playbook" data-domain="d3" data-prims="context,draw">
+            <div class="playbook-top"><span class="pb-id">D3.3</span></div>
+            <h4>Demo Day &amp; LP Summit Double-Blind Founder &harr; Investor Matching</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">draw · mutual</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 20 Founders + 20 Seed Investors (Zero Accounts).</p>
+            <p class="pb-loop"><strong>Loop:</strong> Investor research assistants summarize decks locally and stage up to 4 candidate picks for confirmation. Post-lock, each browser unfolds strictly mutual matches — even the accelerator host never sees unreciprocated picks.</p>
+          </article>
+
+          <article class="playbook" data-domain="d3" data-prims="context,vote,pool">
+            <div class="playbook-top"><span class="pb-id">D3.4</span></div>
+            <h4>Angel Syndicate / SPV Contingent Check Assembly</h4>
+            <div><span class="pill">context</span><span class="pill">vote · condition</span><span class="pill">pool · group_goal</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 1 Syndicate Lead + 12 External Angels.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Angels confirm conditional pledges (<code>requires_actor: "Elena"</code> + <code>min_participants: 6</code>) in 10 seconds with zero portal logins; pledges unlock atomically into an informational roster for SPV docs.</p>
+          </article>
+
+          <article class="playbook" data-domain="d3" data-prims="pile,budget">
+            <div class="playbook-top"><span class="pb-id">D3.5</span></div>
+            <h4>Board Pre-Read Q&amp;A Triage &amp; Grant Quadratic Allocation</h4>
+            <div><span class="pill pill-work">pile · cut_size</span><span class="pill pill-work">budget · quadratic</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 6 Board Directors / Grant Committee Members + Chief of Staff.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Directors drop top questions onto a <code>pile</code> (<code>cut_size: 5</code>) 24 hours ahead, or blindly allocate 100 quadratic credits across 12 grant finalists to reveal genuine conviction without loud-voice capture.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Domain 4 -->
+      <div class="domain-block" data-domain-section="d4">
+        <div class="domain-head">
+          <h3>Domain 4: Hiring, Recruiting, Performance &amp; Peer Review</h3>
+          <span class="domain-count">5 Playbooks · D4.1–D4.5</span>
+        </div>
+        <div class="playbook-grid">
+          <article class="playbook" data-domain="d4" data-prims="context,vote,collect">
+            <div class="playbook-top">
+              <span class="pb-id">D4.1</span>
+              <a class="pb-profile" href="./profiles/work/interview-debrief.json">interview-debrief.json</a>
+            </div>
+            <h4>Zero-Login Mixed-Panel Interview Debrief Scorecards</h4>
+            <div><span class="pill">context</span><span class="pill">vote · sealed</span><span class="pill">collect · sealed</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 3 Internal Interviewers + 2 External Advisors (Zero ATS Logins).</p>
+            <p class="pb-loop"><strong>Loop:</strong> Assistants convert rough notes into crisp staged bullets; all 5 scorecards unseal simultaneously at the debrief and hard-purge 14 days later with zero permanent candidate PII hoarding.</p>
+          </article>
+
+          <article class="playbook" data-domain="d4" data-prims="context,zopa">
+            <div class="playbook-top"><span class="pb-id">D4.2</span></div>
+            <h4>Candidate &harr; Hiring Manager Compensation Band Overlap</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">zopa · overlap_only</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 1 Senior Candidate &harr; 1 Hiring Manager / Recruiter.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Before an 8-hour onsite loop, both seal base-salary bounds in browser. Server confirms overlap (<code>true</code>/<code>false</code>) and erases both numbers atomically without forcing either side to anchor first.</p>
+          </article>
+
+          <article class="playbook" data-domain="d4" data-prims="draw">
+            <div class="playbook-top"><span class="pb-id">D4.3</span></div>
+            <h4>Conflict-Free Peer &amp; Promotion Committee Assignment</h4>
+            <div><span class="pill pill-work">draw · secret_santa + exclusions</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 14 Senior Peers + 1 People-Ops Host.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Peers self-join with manager/pod COI exclusions; constrained derangement assigns packets blindly so each peer unfolds only their own assignment and even People-Ops cannot see the full mapping.</p>
+          </article>
+
+          <article class="playbook" data-domain="d4" data-prims="collect,vote">
+            <div class="playbook-top"><span class="pb-id">D4.4</span></div>
+            <h4>Psychological Safety Pulse &amp; "Kill This Recurring Meeting?"</h4>
+            <div><span class="pill">collect · aggregate_only (&ge;5)</span><span class="pill">vote · threshold_only</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 8–20 Team Members.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Team pulse emits only R-7 quantiles once &ge;5 respond (zero names or individual scores); meeting check-in flips a recurring sync to async only if &ge;4 silently pull the cord.</p>
+          </article>
+
+          <article class="playbook" data-domain="d4" data-prims="context,draw">
+            <div class="playbook-top"><span class="pb-id">D4.5</span></div>
+            <h4>Double-Blind Mentor &harr; Mentee &amp; Internal Mobility Matching</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">draw · mutual</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 15 Mentors + 15 Mentees.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Participants privately pick up to 3 preferred matches; post-lock only mutual pairs reveal, removing intimidation and asymmetric rejection awkwardness.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Domain 5 -->
+      <div class="domain-block" data-domain-section="d5">
+        <div class="domain-head">
+          <h3>Domain 5: Product, Design, UX Research &amp; Client Agencies</h3>
+          <span class="domain-count">5 Playbooks · D5.1–D5.5</span>
+        </div>
+        <div class="playbook-grid">
+          <article class="playbook" data-domain="d5" data-prims="context,budget">
+            <div class="playbook-top">
+              <span class="pb-id">D5.1</span>
+              <a class="pb-profile" href="./profiles/work/roadmap-quadratic.json">roadmap-quadratic.json</a>
+            </div>
+            <h4>Quarterly Product Roadmap Quadratic Voting</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">budget · quadratic</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 8–12 Cross-Functional Leads (PM, Design, Eng, Sales, Support).</p>
+            <p class="pb-loop"><strong>Loop:</strong> Each lead blindly allocates 100 credits (effective votes = &radic;credits). Sealed allocations unseal simultaneously into exact <code>share_bps</code> rankings without hallway lobbying.</p>
+          </article>
+
+          <article class="playbook" data-domain="d5" data-prims="context,vote">
+            <div class="playbook-top"><span class="pb-id">D5.2</span></div>
+            <h4>16-Option Naming, Tagline &amp; Creative Direction Knockout</h4>
+            <div><span class="pill">context</span><span class="pill">vote · duel (Bradley-Terry)</span></div>
+            <p class="pb-meta"><strong>Players:</strong> Agency Creative Director + 8 Client Executives (Zero Design-Tool Logins).</p>
+            <p class="pb-loop"><strong>Loop:</strong> Each exec taps 11 instant binary head-to-head matchups on mobile in 25 seconds (fair randomized seeding). Unseals a deterministic Bradley-Terry <code>winProbVsAvg</code> leaderboard.</p>
+          </article>
+
+          <article class="playbook" data-domain="d5" data-prims="context,pile">
+            <div class="playbook-top"><span class="pb-id">D5.3</span></div>
+            <h4>Mixed Human + Deep-Research Agent Competitive Teardown Pile</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">pile · shortlist</span><span class="pill pill-amber">pile_contributor</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 3 Human PMs/Researchers + 2 Deep-Research Agents.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Research agents drop concise structured findings via host-minted <code>pile_contributor</code> tokens (stamped <code>via_agent_token: true</code>), while humans add customer quotes and hold exclusive upvote authority to slice down to <code>cut_size: 8</code>.</p>
+          </article>
+
+          <article class="playbook" data-domain="d5" data-prims="lease,gate">
+            <div class="playbook-top"><span class="pb-id">D5.4</span></div>
+            <h4>Creative Agency Milestone Bench &amp; Client Approval Gate</h4>
+            <div><span class="pill pill-work">lease</span><span class="pill pill-work">gate · on_lock_spawn</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 1 Agency Producer + 3 Freelancers + 1 Client VP.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Freelancers claim 6 asset deliverables on a 24h-TTL bench and submit links; once the Producer accepts all 6, the board spawns a verified <code>@clientcorp.com</code> approval <code>gate</code> with an offline Signed Receipt.</p>
+          </article>
+
+          <article class="playbook" data-domain="d5" data-prims="vote,collect,allocate,pile">
+            <div class="playbook-top"><span class="pb-id">D5.5</span></div>
+            <h4>Multi-Agency Offsite / Conference Trip Folio</h4>
+            <div><span class="pill">vote</span><span class="pill">collect · host_only</span><span class="pill pill-work">allocate</span><span class="pill pill-work">pile · expense</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 12 People Across 3 Partner Agencies (Zero App Installs).</p>
+            <p class="pb-loop"><strong>Loop:</strong> Chained boards (<code>parent_board_id</code>) link private-dietary RSVPs &rarr; envy-free hotel suite division &rarr; snapshotted shared expense tab, winding down automatically 14 days post-event.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Domain 6 -->
+      <div class="domain-block" data-domain-section="d6">
+        <div class="domain-head">
+          <h3>Domain 6: Legal, Compliance, Security &amp; Governance</h3>
+          <span class="domain-count">5 Playbooks · D6.1–D6.5</span>
+        </div>
+        <div class="playbook-grid">
+          <article class="playbook" data-domain="d6" data-prims="context,review">
+            <div class="playbook-top"><span class="pb-id">D6.1</span></div>
+            <h4>Blind Multi-Counsel &amp; Legal-AI Contract Risk Review</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">review · subject_hash</span><span class="pill pill-amber">review_auditor</span></div>
+            <p class="pb-meta"><strong>Players:</strong> General Counsel (Tie-Breaker) + 2 External Counsel + 1 Legal Review Agent.</p>
+            <p class="pb-loop"><strong>Loop:</strong> External lawyers (zero internal SSO) and the legal AI seal per-clause verdicts + citations blindly. Unanimous passes collapse on quorum so GC focuses billable hours strictly on the contested clauses.</p>
+          </article>
+
+          <article class="playbook" data-domain="d6" data-prims="zopa">
+            <div class="playbook-top"><span class="pb-id">D6.2</span></div>
+            <h4>Double-Blind Legal Dispute &amp; Settlement Range Discovery</h4>
+            <div><span class="pill pill-work">zopa · overlap_only</span><span class="pill pill-amber">@lawfirm OTP</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 2 Opposing Counsel / Principals.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Opposing counsel verify firm domains and confirm sealed settlement bounds in browser. If ranges overlap, they draft paperwork; if not, raw walk-away numbers vanish atomically.</p>
+          </article>
+
+          <article class="playbook" data-domain="d6" data-prims="collect">
+            <div class="playbook-top"><span class="pb-id">D6.3</span></div>
+            <h4>Private Conflict-of-Interest &amp; Compliance Disclosures</h4>
+            <div><span class="pill">collect · host_only</span><span class="pill">collect · aggregate_only (&ge;5)</span></div>
+            <p class="pb-meta"><strong>Players:</strong> Compliance Officer (Host) + 15 External Advisors / Contractors.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Advisors submit private disclosures in 15 seconds with zero logins; only the authenticated Compliance Officer views <code>host_only</code> rows, exports records, and lets the ephemeral board auto-purge.</p>
+          </article>
+
+          <article class="playbook" data-domain="d6" data-prims="gate">
+            <div class="playbook-top"><span class="pb-id">D6.4</span></div>
+            <h4>High-Privilege Break-Glass &amp; Key-Rotation Governance Gate</h4>
+            <div><span class="pill pill-work">gate · note_visibility: host_only</span><span class="pill pill-amber">Ed25519 Receipt</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 1 Ops/Security Agent + 3 Executives (CISO, VP Eng, CFO/Legal).</p>
+            <p class="pb-loop"><strong>Loop:</strong> Ops agent opens a 1-hour 3-of-3 gate bound to canonical JSON of the IAM/key action. Executives approve via verified domain; rejection notes stay <code>host_only</code>; cleared Ed25519 receipt unlocks break-glass and satisfies SOC-2 offline.</p>
+          </article>
+
+          <article class="playbook" data-domain="d6" data-prims="context,collect,claim">
+            <div class="playbook-top"><span class="pb-id">D6.5</span></div>
+            <h4>Cross-Org Security Incident War Room &amp; Severity Calibration</h4>
+            <div><span class="pill">context</span><span class="pill">collect · sealed + summary_stats</span><span class="pill">claim</span></div>
+            <p class="pb-meta"><strong>Players:</strong> Vendor Security Lead + 2 Customer Security Engineers + 1 Triage Agent.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Triage agent stages timeline entries from logs for human confirmation; engineers across 3 orgs calibrate CVSS severity blindly without anchoring and claim remediation actions on one zero-login link.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Domain 7 -->
+      <div class="domain-block" data-domain-section="d7">
+        <div class="domain-head">
+          <h3>Domain 7: Operations, Events, Field Teams &amp; Academic/Scientific Research</h3>
+          <span class="domain-count">6 Playbooks · D7.1–D7.6</span>
+        </div>
+        <div class="playbook-grid">
+          <article class="playbook" data-domain="d7" data-prims="draw,review">
+            <div class="playbook-top"><span class="pb-id">D7.1</span></div>
+            <h4>Conflict-Free Academic Paper, Grant &amp; Benchmark Peer Review</h4>
+            <div><span class="pill pill-work">draw · secret_santa</span><span class="pill pill-work">review · sealed</span></div>
+            <p class="pb-meta"><strong>Players:</strong> Workshop Chair + 24 Volunteer Reviewers Across 18 Institutions.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Reviewers self-join with co-author/institution COI exclusions, draw blind assignments, and submit sealed structured rubric verdicts so Reviewer 2 never anchors on Reviewer 1.</p>
+          </article>
+
+          <article class="playbook" data-domain="d7" data-prims="context,review">
+            <div class="playbook-top"><span class="pb-id">D7.2</span></div>
+            <h4>Multi-Lab Scientific Claim &amp; Experiment Replication Audit</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">review · subject_hash</span><span class="pill pill-amber">Ed25519 Receipt</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 3 Independent Research Labs / Verification Agents.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Labs seal independent replication verdicts and effect-size citations against pre-registered claims; quorum 3/3 unseals replicated vs. contested claims and mints an offline-verifiable receipt citable in meta-analyses.</p>
+          </article>
+
+          <article class="playbook" data-domain="d7" data-prims="context,allocate">
+            <div class="playbook-top"><span class="pb-id">D7.3</span></div>
+            <h4>Conference Booth, Lab Equipment &amp; Shared Hardware Allocation</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">allocate · Maximin EF</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 6 Lab PIs / Sponsor Leads.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Leads seal relative credit values for 6 overnight GPU-cluster or expo booth slots; server computes a mathematically envy-free assignment + credit offsets, eliminating manual chair mediation.</p>
+          </article>
+
+          <article class="playbook" data-domain="d7" data-prims="context,gate">
+            <div class="playbook-top">
+              <span class="pb-id">D7.4</span>
+              <a class="pb-profile" href="./profiles/work/launch-readiness-matrix.json">launch-readiness-matrix.json</a>
+            </div>
+            <h4>Multi-Team Cross-Org Product / Event Launch Readiness Matrix</h4>
+            <div><span class="pill">context</span><span class="pill pill-work">gate · allow_needs_changes</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 5 Functional / Cross-Org Leads (Eng, Security, Legal, GTM, Partner Corp).</p>
+            <p class="pb-loop"><strong>Loop:</strong> Each required slot marks <code>approve</code> or reversible <code>needs_changes</code> with a blocker note. Security flips from blocker to ready once fixed; 5/5 approvals mint the Signed Readiness Receipt.</p>
+          </article>
+
+          <article class="playbook" data-domain="d7" data-prims="claim,collect">
+            <div class="playbook-top"><span class="pb-id">D7.5</span></div>
+            <h4>Cross-Timezone Support &amp; Field-Ops Shift Handoff</h4>
+            <div><span class="pill">claim · condition</span><span class="pill">collect</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 8 Distributed Support / Field Engineers.</p>
+            <p class="pb-loop"><strong>Loop:</strong> On-call engineer posts a conditional handoff (only releases Saturday once a certified peer confirms taking it); shifts update atomically and log cleanly to the Activity Tape.</p>
+          </article>
+
+          <article class="playbook" data-domain="d7" data-prims="context,claim,collect,pile">
+            <div class="playbook-top"><span class="pb-id">D7.6</span></div>
+            <h4>Multi-Vendor Summit Logistics &amp; Shared Field Expense Tab</h4>
+            <div><span class="pill">context</span><span class="pill">claim</span><span class="pill">collect · eta_iso</span><span class="pill pill-work">pile · expense</span></div>
+            <p class="pb-meta"><strong>Players:</strong> 4 Co-Host Producers + 6 External AV/Catering Vendors.</p>
+            <p class="pb-loop"><strong>Loop:</strong> Vendors tap load-in ETAs and gear ownership on site with zero logins; co-hosts log shared field supplies into the <code>expense</code> pile (simplified transfers, informational only) and let the board expire post-event.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Work Profiles Explorer -->
+    <section id="work-profiles">
+      <h2>12 Ready-to-Post Work JSON Profiles (<code>profiles/work/</code>)</h2>
+      <p class="section-intro">
+        Every profile below conforms strictly to <a href="./schemas/v0.2/create-board.schema.json"><code>schemas/v0.2/create-board.schema.json</code></a> and can be posted directly to any <code>v0.2</code> conformant server.
+      </p>
+      <div class="chip-row" id="work-profile-chips" style="margin-bottom: 14px;">
+        <button class="chip" type="button" data-file="profiles/work/pr-blind-review.json" aria-pressed="true">pr-blind-review</button>
+        <button class="chip" type="button" data-file="profiles/work/deploy-gate.json" aria-pressed="false">deploy-gate</button>
+        <button class="chip" type="button" data-file="profiles/work/agent-task-bench.json" aria-pressed="false">agent-task-bench</button>
+        <button class="chip" type="button" data-file="profiles/work/deal-zopa.json" aria-pressed="false">deal-zopa</button>
+        <button class="chip" type="button" data-file="profiles/work/blind-vendor-rfp.json" aria-pressed="false">blind-vendor-rfp</button>
+        <button class="chip" type="button" data-file="profiles/work/ic-blind-ballot.json" aria-pressed="false">ic-blind-ballot</button>
+        <button class="chip" type="button" data-file="profiles/work/interview-debrief.json" aria-pressed="false">interview-debrief</button>
+        <button class="chip" type="button" data-file="profiles/work/roadmap-quadratic.json" aria-pressed="false">roadmap-quadratic</button>
+        <button class="chip" type="button" data-file="profiles/work/oncall-allocate.json" aria-pressed="false">oncall-allocate</button>
+        <button class="chip" type="button" data-file="profiles/work/release-stop-line.json" aria-pressed="false">release-stop-line</button>
+        <button class="chip" type="button" data-file="profiles/work/launch-readiness-matrix.json" aria-pressed="false">launch-readiness-matrix</button>
+        <button class="chip" type="button" data-file="profiles/work/term-sheet-converge.json" aria-pressed="false">term-sheet-converge</button>
+      </div>
+      <div class="code-panel explorer-viewer">
+        <div class="code-head">
+          <span id="wp-path">profiles/work/pr-blind-review.json</span>
+          <div class="code-actions">
+            <a id="wp-raw" href="./profiles/work/pr-blind-review.json" target="_blank" rel="noopener">Raw JSON &nearr;</a>
+            <button class="copy-btn" type="button" data-copy-target="wp-code">Copy JSON</button>
+          </div>
+        </div>
+        <pre><code id="wp-code">Loading profiles/work/pr-blind-review.json…</code></pre>
+      </div>
+    </section>
+
+    <!-- MCP Work Profile Setup -->
+    <section id="mcp-work">
+      <h2>Connect MCP Work Profile (<code>?profile=work</code>)</h2>
+      <p class="section-intro">
+        On the Sundry reference server, default <code>https://sundry.to/api/mcp</code> stays focused on everyday consumer plans. Point coding, ops, or deal-desk agents at <code>?profile=work</code> to load <code>zopa</code>, <code>gate</code>, <code>lease</code>, <code>budget</code>, <code>review</code>, <code>get_decision_receipt</code>, and shared board tools cleanly.
+      </p>
+      <div class="grid-2">
+        <div class="code-panel">
+          <div class="code-head">
+            <span>Claude Code / Cursor (<code>?profile=work</code>)</span>
+            <div class="code-actions">
+              <a href="./examples/mcp-configs/claude-code-work.json">claude-code-work.json</a>
+              <button class="copy-btn" type="button" data-copy-target="code-work-mcp">Copy</button>
+            </div>
+          </div>
+          <pre><code id="code-work-mcp">{
+  "mcpServers": {
+    "sundry-work": {
+      "type": "http",
+      "url": "https://sundry.to/api/mcp?profile=work"
+    }
+  }
+}</code></pre>
+        </div>
+
+        <div class="code-panel">
+          <div class="code-head">
+            <span>Scoped Worker Token Call (<code>lease_worker</code> / <code>review_auditor</code>)</span>
+            <div class="code-actions">
+              <a href="./schemas/v0.2/stage-request.schema.json">stage-request.schema.json</a>
+              <button class="copy-btn" type="button" data-copy-target="code-work-sact">Copy</button>
+            </div>
+          </div>
+          <pre><code id="code-work-sact"># Worker agent acquires a DAG slice with host-minted sact_... token
+curl -s -X POST https://sundry.to/api/boards/BOARD_ID/stage \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer sact_BOARD_ID_..." \
+  -H "Idempotency-Key: acquire-schema-types-01" \
+  -d '{"actor_name":"ignored-server-uses-token-label","actions":[{"block_id":"sprint-bench","type":"lease","op":"acquire","task_id":"schema-types"}]}'</code></pre>
+        </div>
+      </div>
+
+      <div class="note-box">
+        Copy-paste configs for <a href="./examples/mcp-configs/claude-code-work.json"><code>claude-code-work.json</code></a>, <a href="./examples/mcp-configs/cursor-work.json"><code>cursor-work.json</code></a>, <a href="./examples/mcp-configs/chatgpt-work.json"><code>chatgpt-work.json</code></a>, and <a href="./examples/mcp-configs/generic-work-streamable-http.json"><code>generic-work-streamable-http.json</code></a> live in <code>examples/mcp-configs/</code>. Remember: <code>gate</code>, <code>zopa</code>, <code>budget</code>, <code>lease-review</code>, and <code>review-adjudicate</code> remain permanently <code>human_confirm_only</code> (HTTP <code>403</code> for any agent or <code>sact_...</code> token).
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>
+        <strong>Coordination Protocol</strong> (<code>v0.2-draft</code>) · Work Use-Case Catalog (13 Primitives &times; 38 Playbooks) · <a href="./LICENSE-SPEC">CC BY 4.0</a> / <a href="./LICENSE">MIT</a>
+      </div>
+      <div class="footer-links">
+        <a href="./index.html">Overview</a>
+        <a href="./spec.html">Specification</a>
+        <a href="./WORK_USE_CASES.md">Raw Markdown</a>
+        <a href="https://github.com/coordinationprotocol/spec" rel="noopener">GitHub</a>
+        <a href="https://sundry.to" rel="noopener">Sundry Reference Server</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Copy buttons
+      document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (!target || !navigator.clipboard) return;
+          var orig = btn.textContent;
+          navigator.clipboard.writeText(target.textContent).then(function () {
+            btn.textContent = "Copied";
+            setTimeout(function () { btn.textContent = orig; }, 1400);
+          });
+        });
+      });
+
+      // Playbook domain & primitive filters
+      var activeDomain = "all";
+      var activePrim = "all";
+      var domainBtns = Array.prototype.slice.call(document.querySelectorAll("#domain-filters .chip"));
+      var primBtns = Array.prototype.slice.call(document.querySelectorAll("#prim-filters .chip"));
+      var cards = Array.prototype.slice.call(document.querySelectorAll(".playbook"));
+      var sections = Array.prototype.slice.call(document.querySelectorAll(".domain-block"));
+      var counter = document.getElementById("pb-counter");
+
+      function applyFilters() {
+        var visibleCount = 0;
+        cards.forEach(function (card) {
+          var d = card.getAttribute("data-domain");
+          var prims = (card.getAttribute("data-prims") || "").split(",");
+          var matchD = activeDomain === "all" || d === activeDomain;
+          var matchP = activePrim === "all" || prims.indexOf(activePrim) !== -1;
+          var show = matchD && matchP;
+          card.style.display = show ? "" : "none";
+          if (show) visibleCount += 1;
+        });
+        sections.forEach(function (sec) {
+          var anyVisible = Array.prototype.slice.call(sec.querySelectorAll(".playbook")).some(function (c) {
+            return c.style.display !== "none";
+          });
+          sec.style.display = anyVisible ? "" : "none";
+        });
+        if (counter) {
+          counter.textContent = "Showing " + visibleCount + " of " + cards.length + " playbooks";
+        }
+      }
+
+      domainBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeDomain = btn.getAttribute("data-domain");
+          domainBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+          applyFilters();
+        });
+      });
+
+      primBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activePrim = btn.getAttribute("data-prim");
+          primBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+          applyFilters();
+        });
+      });
+
+      // Work JSON profile explorer
+      var chips = Array.prototype.slice.call(document.querySelectorAll("#work-profile-chips .chip"));
+      var pathEl = document.getElementById("wp-path");
+      var rawEl = document.getElementById("wp-raw");
+      var codeEl = document.getElementById("wp-code");
+      var cache = {};
+
+      function loadProfile(relPath) {
+        chips.forEach(function (c) {
+          c.setAttribute("aria-pressed", c.getAttribute("data-file") === relPath ? "true" : "false");
+        });
+        pathEl.textContent = relPath;
+        rawEl.setAttribute("href", "./" + relPath);
+        if (cache[relPath]) {
+          codeEl.textContent = cache[relPath];
+          return;
+        }
+        codeEl.textContent = "Loading " + relPath + "…";
+        fetch("./" + relPath)
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.text();
+          })
+          .then(function (text) {
+            cache[relPath] = text;
+            if (pathEl.textContent === relPath) codeEl.textContent = text;
+          })
+          .catch(function () {
+            if (pathEl.textContent === relPath) {
+              codeEl.textContent = "// Open the file directly via Raw JSON above: ./" + relPath;
+            }
+          });
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          loadProfile(chip.getAttribute("data-file"));
+        });
+      });
+      loadProfile("profiles/work/pr-blind-review.json");
+    })();
+  </script>
+</body>
+</html>

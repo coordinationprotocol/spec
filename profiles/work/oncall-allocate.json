@@ -1,0 +1,39 @@
+{
+  "title": "Holiday Primary On-Call Rotation · Envy-Free Split",
+  "subtitle": "Seal how much of the $2,000 holiday bonus pool makes each shift fair for you. Solved with Maximin envy-free pricing.",
+  "theme": "minimal",
+  "host_name": "SRE Manager",
+  "known_participants": ["Maya", "Devon", "Sam", "Priya"],
+  "blocks": [
+    {
+      "id": "rotation-rules",
+      "type": "context",
+      "heading": "Rotation & Bonus Pool",
+      "entries": [
+        { "label": "Bonus Pool", "value": "$2,000 total holiday compensation distributed across 4 shifts" },
+        { "label": "Fairness", "value": "Allowing negative prices lets undesirable shifts receive larger payouts while popular shifts offset them" },
+        { "label": "Proof", "value": "Every engineer receives a Personal Envy-Free Proof on reveal" }
+      ]
+    },
+    {
+      "id": "holiday-shifts",
+      "type": "allocate",
+      "heading": "Primary Holiday On-Call Windows",
+      "total_cents": 200000,
+      "currency": "USD",
+      "visibility": "sealed_until_reveal",
+      "allow_negative_price": true,
+      "reveal_bids": true,
+      "reveal_policy": {
+        "trigger": "quorum",
+        "quorum_count": 4
+      },
+      "rooms": [
+        { "id": "thanksgiving", "label": "Thanksgiving Week (Nov 25–29)", "detail": "Primary pager + 15-min SLA" },
+        { "id": "christmas", "label": "Christmas Window (Dec 23–27)", "detail": "Primary pager + low deploy freeze" },
+        { "id": "newyears", "label": "New Year's Window (Dec 30–Jan 2)", "detail": "Primary pager + billing rollover watch" },
+        { "id": "mlk", "label": "MLK Long Weekend (Jan 16–19)", "detail": "Primary pager + normal traffic" }
+      ]
+    }
+  ]
+}

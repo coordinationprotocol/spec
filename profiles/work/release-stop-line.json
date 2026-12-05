@@ -1,0 +1,35 @@
+{
+  "title": "v2.14 Launch · Stop-the-Line Red Button",
+  "subtitle": "Private check-in before launch. Only flips to 'Hold launch' if 2 or more leads pull the cord — zero names or counts ever revealed.",
+  "theme": "minimal",
+  "host_name": "Release Commander",
+  "blocks": [
+    {
+      "id": "launch-brief",
+      "type": "context",
+      "heading": "Launch Window",
+      "entries": [
+        { "label": "Go-Live", "value": "Today · 2:00 PM PT (cutoff at 1:30 PM PT)" },
+        { "label": "Zero-Blame Rule", "value": "Both 'Keep it on' and 'Hold launch' increment check-in count identically; below-threshold pulls erase at cutoff" }
+      ]
+    },
+    {
+      "id": "stop-line",
+      "type": "vote",
+      "heading": "Private Launch Confidence Check-In",
+      "mode": "tri_state",
+      "visibility": "threshold_only",
+      "reveal_policy": {
+        "trigger": "quorum",
+        "threshold_count": 2
+      },
+      "options": [
+        { "id": "hold-launch", "label": "Hold v2.14 Launch & Investigate" }
+      ]
+    }
+  ],
+  "resolution": {
+    "locks_at": "2026-12-12T21:30:00Z",
+    "locks_label": "Cutoff 1:30 PM PT"
+  }
+}

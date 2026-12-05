@@ -1,0 +1,715 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coordinationprotocol.org/schemas/v0.2/create-board.schema.json",
+  "title": "CreateBoardInput (v0.2)",
+  "description": "Declarative input for creating a dual-surface coordination board composed of 1 to 20 atomic blocks drawn from all 13 Coordination Protocol v0.2 primitives.",
+  "type": "object",
+  "required": ["title", "blocks"],
+  "additionalProperties": false,
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+    "subtitle": { "type": "string", "maxLength": 260 },
+    "theme": {
+      "type": "string",
+      "enum": [
+        "bistro",
+        "storybook",
+        "planner",
+        "minimal",
+        "rsvp",
+        "raincheck",
+        "bracket",
+        "tape",
+        "tab",
+        "hat",
+        "keys"
+      ],
+      "default": "minimal"
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "description": "Optional preferred slug; servers MAY restrict custom slugs to authenticated creator keys or assign random capability IDs."
+    },
+    "ttl_days": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Requested lifespan in days; servers MAY clamp to a policy maximum (e.g., 14 days)."
+    },
+    "grouping": { "type": "string", "enum": ["individual", "household"] },
+    "host_name": { "type": "string", "maxLength": 80 },
+    "agent_note": {
+      "type": "string",
+      "maxLength": 280,
+      "description": "Optional creator note for visiting assistants. Servers MUST sanitize control characters and emit it only at the end of envelopes as host_note_untrusted + note_handling."
+    },
+    "metadata": { "type": "object", "additionalProperties": true },
+    "parent_board_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "parent_host_token": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Verified against the parent board; MUST NOT be persisted or returned."
+    },
+    "inherit": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["participants", "households", "guardrails"] }
+    },
+    "chain_label": { "type": "string", "minLength": 1, "maxLength": 24 },
+    "known_participants": {
+      "type": "array",
+      "maxItems": 40,
+      "items": { "type": "string", "minLength": 1, "maxLength": 48 }
+    },
+    "known_households": {
+      "type": "array",
+      "maxItems": 40,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
+    "hold_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 600,
+      "description": "Hold duration on staged exclusive claims (default 180; 0 disables holds)."
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/ContextBlock" },
+          { "$ref": "#/$defs/ClaimBlock" },
+          { "$ref": "#/$defs/VoteBlock" },
+          { "$ref": "#/$defs/PoolBlock" },
+          { "$ref": "#/$defs/CollectBlock" },
+          { "$ref": "#/$defs/PileBlock" },
+          { "$ref": "#/$defs/DrawBlock" },
+          { "$ref": "#/$defs/AllocateBlock" },
+          { "$ref": "#/$defs/ZopaBlock" },
+          { "$ref": "#/$defs/GateBlock" },
+          { "$ref": "#/$defs/LeaseBlock" },
+          { "$ref": "#/$defs/BudgetBlock" },
+          { "$ref": "#/$defs/ReviewBlock" }
+        ]
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "quorum_count": { "type": "integer", "minimum": 1 },
+        "locks_at": { "type": "string", "maxLength": 64 },
+        "locks_label": { "type": "string", "maxLength": 48 },
+        "lock_after_count": { "type": "integer", "minimum": 1 },
+        "output_artifact": {
+          "type": "string",
+          "enum": ["ics_calendar", "payment_links", "summary_list", "decision_receipt"]
+        },
+        "on_lock_spawn": { "$ref": "#/$defs/OnLockSpawn" }
+      }
+    },
+    "idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 }
+  },
+  "$defs": {
+    "BlockVisibility": {
+      "type": "string",
+      "enum": [
+        "open",
+        "host_hidden",
+        "host_only",
+        "sealed_until_reveal",
+        "aggregate_only",
+        "threshold_only"
+      ]
+    },
+    "RevealPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trigger": { "type": "string", "enum": ["manual", "quorum", "timestamp"] },
+        "quorum_count": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "threshold_count": { "type": "integer", "minimum": 2, "maximum": 12 },
+        "reveal_at": { "type": "string", "maxLength": 64 },
+        "aggregation": { "type": "string", "enum": ["min", "max", "median", "none"] },
+        "min_responses": { "type": "integer", "minimum": 3, "maximum": 500 }
+      }
+    },
+    "AgentCommitPolicy": {
+      "type": "string",
+      "enum": ["human_confirm_only", "scoped_token"],
+      "default": "human_confirm_only"
+    },
+    "OnLockSpawn": {
+      "type": "object",
+      "required": ["template"],
+      "additionalProperties": false,
+      "description": "Loop-bounded automatic child board creation upon parent lock. Nested on_lock_spawn is forbidden; maximum chain depth is 5.",
+      "properties": {
+        "condition": {
+          "type": "string",
+          "enum": ["always", "gate_cleared", "zopa_overlap", "review_passed", "review_failed"],
+          "default": "always"
+        },
+        "inherit": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["participants", "households", "guardrails"] }
+        },
+        "template": {
+          "type": "object",
+          "required": ["title", "blocks"],
+          "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+            "subtitle": { "type": "string", "maxLength": 260 },
+            "theme": {
+              "type": "string",
+              "enum": ["bistro", "storybook", "planner", "minimal"],
+              "default": "minimal"
+            },
+            "chain_label": { "type": "string", "minLength": 1, "maxLength": 24 },
+            "blocks": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "items": {
+                "oneOf": [
+                  { "$ref": "#/$defs/ContextBlock" },
+                  { "$ref": "#/$defs/ClaimBlock" },
+                  { "$ref": "#/$defs/VoteBlock" },
+                  { "$ref": "#/$defs/PoolBlock" },
+                  { "$ref": "#/$defs/CollectBlock" },
+                  { "$ref": "#/$defs/PileBlock" },
+                  { "$ref": "#/$defs/DrawBlock" },
+                  { "$ref": "#/$defs/AllocateBlock" },
+                  { "$ref": "#/$defs/ZopaBlock" },
+                  { "$ref": "#/$defs/GateBlock" },
+                  { "$ref": "#/$defs/LeaseBlock" },
+                  { "$ref": "#/$defs/BudgetBlock" },
+                  { "$ref": "#/$defs/ReviewBlock" }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "ContextBlock": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "context" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "entries": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "required": ["label", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "value": { "type": "string", "minLength": 1, "maxLength": 400 }
+            }
+          }
+        },
+        "guardrails": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "no_thanks": { "type": "array", "items": { "type": "string", "maxLength": 120 } },
+            "dietary": { "type": "array", "items": { "type": "string", "maxLength": 120 } },
+            "budget_cap_cents": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "ClaimBlock": {
+      "type": "object",
+      "required": ["id", "type", "mode"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "claim" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "mode": { "type": "string", "enum": ["exclusive", "fractional"] },
+        "surprise_mode": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["open", "host_hidden", "sealed_until_reveal"] },
+        "reveal_policy": { "$ref": "#/$defs/RevealPolicy" },
+        "allow_proposals": { "type": "boolean" },
+        "max_proposals_per_actor": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "items": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 140 },
+              "detail": { "type": "string", "maxLength": 320 },
+              "url": { "type": "string", "maxLength": 500 },
+              "amount_cents": { "type": "integer", "minimum": 0 },
+              "max_claims": { "type": "integer", "minimum": 1 },
+              "category_tag": { "type": "string", "maxLength": 40 },
+              "accent": { "type": "string", "enum": ["sage", "rose", "sky", "buttercup"] },
+              "kind": { "type": "string", "enum": ["url", "vibe"] },
+              "quantity": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "VoteBlock": {
+      "type": "object",
+      "required": ["id", "type", "options"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "vote" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "mode": {
+          "type": "string",
+          "enum": ["tri_state", "ranked", "silent_veto", "duel"],
+          "default": "tri_state"
+        },
+        "duel_style": {
+          "type": "string",
+          "enum": ["knockout_solo", "pairwise"],
+          "default": "knockout_solo"
+        },
+        "matchups_per_voter": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "visibility": { "$ref": "#/$defs/BlockVisibility" },
+        "reveal_policy": { "$ref": "#/$defs/RevealPolicy" },
+        "allow_proposals": { "type": "boolean" },
+        "max_proposals_per_actor": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 140 },
+              "start_iso": { "type": "string", "maxLength": 64 },
+              "end_iso": { "type": "string", "maxLength": 64 },
+              "location": { "type": "string", "maxLength": 140 },
+              "amount_cents": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "PoolBlock": {
+      "type": "object",
+      "required": ["id", "type", "mode", "payout"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "pool" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "mode": { "type": "string", "enum": ["prorated_split", "group_goal"] },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 3, "default": "USD" },
+        "linked_claim_block_id": { "type": "string", "maxLength": 64 },
+        "detail": { "type": "string", "maxLength": 320 },
+        "category_tag": { "type": "string", "maxLength": 40 },
+        "tax_cents": { "type": "integer", "minimum": 0 },
+        "tip_cents": { "type": "integer", "minimum": 0 },
+        "tip_percent": { "type": ["integer", "null"], "minimum": 0 },
+        "goal_cents": { "type": "integer", "minimum": 1 },
+        "payout": {
+          "type": "object",
+          "required": ["recipient_name"],
+          "additionalProperties": false,
+          "properties": {
+            "recipient_name": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "method": { "type": "string", "enum": ["venmo", "apple_cash", "zelle", "other"], "default": "venmo" },
+            "handle": { "type": "string", "maxLength": 80, "default": "" }
+          }
+        }
+      }
+    },
+    "CollectBlock": {
+      "type": "object",
+      "required": ["id", "type", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "collect" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "visibility": {
+          "type": "string",
+          "enum": ["open", "host_hidden", "host_only", "sealed_until_reveal", "aggregate_only"]
+        },
+        "reveal_policy": { "$ref": "#/$defs/RevealPolicy" },
+        "reveal_audience": {
+          "type": "string",
+          "enum": ["everyone", "host_only"],
+          "default": "everyone",
+          "description": "Valid only when visibility is sealed_until_reveal. host_only auto-locks the board on unseal and restricts revealed submissions strictly to the authenticated host."
+        },
+        "include_summary_stats": {
+          "type": "boolean",
+          "default": false,
+          "description": "Projects deterministic R-7 summary_stats (count, min, p25, median, p75, max, mean) on numeric fields. On aggregate_only blocks requires >= 5 responses."
+        },
+        "max_total_headcount": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "linked_vote_block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "kind"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "kind": { "type": "string", "enum": ["text", "number", "headcount", "eta_iso"] },
+              "placeholder": { "type": "string", "maxLength": 120 },
+              "min": { "type": "integer", "minimum": -1000000000000, "maximum": 1000000000000 },
+              "max": { "type": "integer", "minimum": -1000000000000, "maximum": 1000000000000 },
+              "allowed_values": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "uniqueItems": true,
+                "items": { "type": "number", "minimum": -1000000000000, "maximum": 1000000000000 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "PileBlock": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "description": "Participant-contributed shortlists or shared expense folios stored strictly in responses (never mutating board definitions).",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "pile" },
+        "kind": { "type": "string", "enum": ["shortlist", "expense"], "default": "shortlist" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "item_label": { "type": "string", "maxLength": 60, "default": "Item" },
+        "subtitle_label": { "type": "string", "maxLength": 60 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+        "who_can_add": { "type": "string", "enum": ["anyone", "host_only"], "default": "anyone" },
+        "max_items_per_actor": { "type": "integer", "minimum": 1, "maximum": 40, "default": 5 },
+        "max_total_items": { "type": "integer", "minimum": 2, "maximum": 80, "default": 40 },
+        "allow_upvotes": { "type": "boolean", "default": true },
+        "max_upvotes_per_actor": { "type": "integer", "minimum": 1, "maximum": 20, "default": 5 },
+        "cut_size": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "url_policy": {
+          "type": "string",
+          "enum": ["none", "music_allowlist", "entertainment_allowlist"],
+          "default": "none"
+        },
+        "visibility": { "type": "string", "enum": ["open", "host_hidden"], "default": "open" },
+        "agent_commit_policy": { "$ref": "#/$defs/AgentCommitPolicy" }
+      }
+    },
+    "DrawBlock": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "description": "Host-blind constrained derangement (secret_santa) or double-blind mutual matching (mutual) with strictBinding and viewer-private reveal.",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "draw" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "mode": { "type": "string", "enum": ["secret_santa", "mutual"], "default": "secret_santa" },
+        "enrollment": { "const": "self_join", "default": "self_join" },
+        "visibility": { "const": "sealed_until_reveal", "default": "sealed_until_reveal" },
+        "reveal_policy": { "$ref": "#/$defs/RevealPolicy" },
+        "exclusions": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              { "type": "string", "minLength": 1, "maxLength": 48 },
+              { "type": "string", "minLength": 1, "maxLength": 48 }
+            ]
+          }
+        },
+        "avoid_reciprocal": { "type": "boolean", "default": true },
+        "hint_prompt": { "type": "string", "maxLength": 140 },
+        "max_picks": { "type": "integer", "minimum": 1, "maximum": 10, "default": 3 },
+        "choices": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 140 }
+            }
+          }
+        }
+      }
+    },
+    "AllocateBlock": {
+      "type": "object",
+      "required": ["id", "type", "total_cents", "rooms"],
+      "additionalProperties": false,
+      "description": "Sealed-bid budget-constrained bijection with Maximin envy-free pricing and post-rounding Personal Envy-Free Proof.",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "allocate" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "total_cents": { "type": "integer", "minimum": 2, "maximum": 100000000 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 3, "default": "USD" },
+        "visibility": { "const": "sealed_until_reveal", "default": "sealed_until_reveal" },
+        "reveal_policy": { "$ref": "#/$defs/RevealPolicy" },
+        "allow_negative_price": { "type": "boolean", "default": false },
+        "reveal_bids": { "type": "boolean", "default": true },
+        "rooms": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "detail": { "type": "string", "maxLength": 280 }
+            }
+          }
+        }
+      }
+    },
+    "ZopaBlock": {
+      "type": "object",
+      "required": ["id", "type", "parties"],
+      "additionalProperties": false,
+      "description": "Double-blind overlapping range discovery (bilateral or multilateral) with atomic raw-bound erasure on resolution or expiry.",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "zopa" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "unit": {
+          "type": "string",
+          "enum": ["currency", "number", "percent", "days", "date_epoch_days"],
+          "default": "currency"
+        },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+        "resolution_rule": {
+          "type": "string",
+          "enum": ["overlap_only", "midpoint"],
+          "default": "overlap_only"
+        },
+        "acknowledge_bilateral_inference": {
+          "type": "boolean",
+          "description": "MUST be true when parties.length === 2 and resolution_rule === 'midpoint'."
+        },
+        "min_overlap_width": { "type": "integer", "minimum": 0, "maximum": 1000000000000, "default": 0 },
+        "visibility": { "const": "sealed_until_reveal", "default": "sealed_until_reveal" },
+        "parties": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "side": { "type": "string", "enum": ["upper_bound", "lower_bound", "range"], "default": "range" },
+              "require_verified_domain": { "type": "string", "minLength": 3, "maxLength": 120 }
+            }
+          }
+        }
+      }
+    },
+    "GateBlock": {
+      "type": "object",
+      "required": ["id", "type", "proposal", "required_count"],
+      "additionalProperties": false,
+      "description": "Immutable proposal_hash K-of-N human sign-off checkpoint with optional verified work domains, reversible needs_changes state, and Signed Decision Receipt.",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "gate" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "proposal": {
+          "type": "object",
+          "required": ["title", "summary"],
+          "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+            "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+            "action_type": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "payload_canonical_json": { "type": "string", "maxLength": 4000 },
+            "artifact_ref": { "type": "string", "maxLength": 180 }
+          }
+        },
+        "proposal_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "required_count": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "approver_slots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "required": { "type": "boolean", "default": false },
+              "require_verified_domain": { "type": "string", "minLength": 3, "maxLength": 120 }
+            }
+          }
+        },
+        "veto_blocks": { "type": "boolean", "default": true },
+        "allow_needs_changes": { "type": "boolean", "default": false },
+        "require_verified_domains": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string", "minLength": 3, "maxLength": 120 }
+        },
+        "note_visibility": { "type": "string", "enum": ["open", "host_only"], "default": "open" },
+        "visibility": { "const": "open", "default": "open" }
+      }
+    },
+    "LeaseBlock": {
+      "type": "object",
+      "required": ["id", "type", "tasks"],
+      "additionalProperties": false,
+      "description": "Expiring TTL work claim bench with DAG depends_on ordering, fenced code artifact handoffs, optional scoped worker tokens, and strictly human accept/reject review.",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "lease" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "required": ["id", "title"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+              "detail": { "type": "string", "maxLength": 400 },
+              "depends_on": {
+                "type": "array",
+                "maxItems": 10,
+                "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+              },
+              "priority": { "type": "string", "enum": ["low", "normal", "high"], "default": "normal" }
+            }
+          }
+        },
+        "lease_ttl_seconds": { "type": "integer", "minimum": 300, "maximum": 86400, "default": 900 },
+        "max_active_per_actor": { "type": "integer", "minimum": 1, "maximum": 10, "default": 2 },
+        "agent_commit_policy": { "$ref": "#/$defs/AgentCommitPolicy" },
+        "artifact_url_policy": {
+          "type": "string",
+          "enum": ["none", "code_allowlist"],
+          "default": "code_allowlist"
+        },
+        "auto_lock_when_all_accepted": { "type": "boolean", "default": false },
+        "visibility": { "const": "open", "default": "open" }
+      }
+    },
+    "BudgetBlock": {
+      "type": "object",
+      "required": ["id", "type", "items"],
+      "additionalProperties": false,
+      "description": "Constrained linear or quadratic (sqrt) credit allocation across 2..20 items.",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "budget" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "credits_per_actor": { "type": "integer", "minimum": 10, "maximum": 1000, "default": 100 },
+        "unit_label": { "type": "string", "minLength": 1, "maxLength": 32, "default": "credits" },
+        "curve": { "type": "string", "enum": ["linear", "quadratic"], "default": "quadratic" },
+        "require_full_spend": { "type": "boolean", "default": false },
+        "visibility": {
+          "type": "string",
+          "enum": ["open", "sealed_until_reveal", "aggregate_only"],
+          "default": "sealed_until_reveal"
+        },
+        "reveal_policy": { "$ref": "#/$defs/RevealPolicy" },
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 140 },
+              "detail": { "type": "string", "maxLength": 320 },
+              "category_tag": { "type": "string", "maxLength": 40 }
+            }
+          }
+        }
+      }
+    },
+    "ReviewBlock": {
+      "type": "object",
+      "required": ["id", "type", "subject", "items"],
+      "additionalProperties": false,
+      "description": "Blind multi-agent or human rubric verification against an immutable subject_hash with server-computed unanimous-vs-contested diff and human tie-breaker adjudication.",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "review" },
+        "heading": { "type": "string", "maxLength": 120 },
+        "subject": {
+          "type": "object",
+          "required": ["title", "summary"],
+          "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+            "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+            "artifact_ref": { "type": "string", "maxLength": 180 }
+          }
+        },
+        "subject_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 140 },
+              "detail": { "type": "string", "maxLength": 320 },
+              "severity": { "type": "string", "enum": ["info", "warn", "blocker"], "default": "warn" }
+            }
+          }
+        },
+        "visibility": { "const": "sealed_until_reveal", "default": "sealed_until_reveal" },
+        "reveal_policy": { "$ref": "#/$defs/RevealPolicy" },
+        "agent_commit_policy": { "$ref": "#/$defs/AgentCommitPolicy" },
+        "auto_lock_on_unanimous_pass": { "type": "boolean", "default": false }
+      }
+    }
+  }
+}

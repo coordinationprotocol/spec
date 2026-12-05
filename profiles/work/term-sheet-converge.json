@@ -1,0 +1,75 @@
+{
+  "title": "Pilot Commercial Term Sheet · Clause Convergence",
+  "subtitle": "Align on core business terms + double-blind fee overlap, then spawn an immutable bilateral sign-off gate.",
+  "theme": "minimal",
+  "host_name": "Partnerships Lead",
+  "blocks": [
+    {
+      "id": "term-context",
+      "type": "context",
+      "heading": "Draft Scope",
+      "entries": [
+        { "label": "Parties", "value": "Acme Corp (@acme.com) & Northstar Labs (@northstar.io)" },
+        { "label": "Next Step", "value": "Locking spawns an immutable bilateral gate for final Ed25519 receipt sign-off" }
+      ]
+    },
+    {
+      "id": "commercial-clauses",
+      "type": "vote",
+      "heading": "Bounded Commercial Clauses (Counter-Proposals Enabled)",
+      "mode": "tri_state",
+      "allow_proposals": true,
+      "max_proposals_per_actor": 4,
+      "options": [
+        { "id": "net-30", "label": "Payment Terms: Net-30 from invoice" },
+        { "id": "cap-12m", "label": "Liability Cap: 12 months fees paid" },
+        { "id": "sla-999", "label": "Uptime SLA: 99.9% monthly target" },
+        { "id": "pilot-90d", "label": "Pilot Duration: 90 days with 15-day opt-out" },
+        { "id": "residency-us", "label": "Data Residency: US-only storage, 14-day purge" }
+      ]
+    },
+    {
+      "id": "pilot-fee-zopa",
+      "type": "zopa",
+      "heading": "Pilot Fee Overlap Check (USD cents)",
+      "unit": "currency",
+      "currency": "USD",
+      "resolution_rule": "overlap_only",
+      "visibility": "sealed_until_reveal",
+      "parties": [
+        { "id": "acme", "label": "Acme Buyer", "side": "upper_bound", "require_verified_domain": "acme.com" },
+        { "id": "northstar", "label": "Northstar Seller", "side": "lower_bound", "require_verified_domain": "northstar.io" }
+      ]
+    }
+  ],
+  "resolution": {
+    "output_artifact": "decision_receipt",
+    "on_lock_spawn": {
+      "condition": "zopa_overlap",
+      "template": {
+        "title": "Bilateral Term Sheet Sign-Off Gate",
+        "subtitle": "Spawned after commercial clauses and fee overlap converged.",
+        "theme": "minimal",
+        "chain_label": "Final Sign-Off",
+        "blocks": [
+          {
+            "id": "bilateral-gate",
+            "type": "gate",
+            "heading": "Bilateral Executive Sign-Off",
+            "proposal": {
+              "title": "Approve Agreed Pilot Commercial Terms for Counsel Drafting",
+              "summary": "Confirms both sides aligned on commercial clauses and fee overlap and authorizes counsel to draft the short-form pilot SOW.",
+              "action_type": "term_sheet_approval"
+            },
+            "required_count": 2,
+            "veto_blocks": true,
+            "approver_slots": [
+              { "id": "acme-lead", "label": "Acme Deal Lead", "required": true, "require_verified_domain": "acme.com" },
+              { "id": "northstar-lead", "label": "Northstar Deal Lead", "required": true, "require_verified_domain": "northstar.io" }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

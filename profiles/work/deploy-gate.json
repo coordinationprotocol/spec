@@ -1,0 +1,45 @@
+{
+  "title": "Production Deploy Gate · billing-worker v2.14",
+  "subtitle": "2-of-3 human sign-off bound to an immutable proposal_hash. Exportable Ed25519 Signed Decision Receipt.",
+  "theme": "minimal",
+  "host_name": "Release Bot",
+  "blocks": [
+    {
+      "id": "deploy-context",
+      "type": "context",
+      "heading": "Release Context",
+      "entries": [
+        { "label": "Environment", "value": "production (us-east-1, eu-west-1)" },
+        { "label": "Rollback", "value": "One-command revert to v2.13 image digest sha256:4a91..." },
+        { "label": "Authority", "value": "Human browser confirmation only; agents cannot approve" }
+      ]
+    },
+    {
+      "id": "prod-gate",
+      "type": "gate",
+      "heading": "K-of-N Sign-Off Checkpoint",
+      "proposal": {
+        "title": "Deploy billing-worker v2.14 + additive migration 0042",
+        "summary": "Applies additive column index on invoices table (online, non-blocking) and promotes billing-worker v2.14 after 4/4 blind security audit pass.",
+        "action_type": "production_deploy",
+        "payload_canonical_json": "{\"commit\":\"9f81c2a\",\"migration\":\"0042_add_idx\",\"service\":\"billing-worker\",\"version\":\"2.14.0\"}",
+        "artifact_ref": "PR #482 · commit 9f81c2a"
+      },
+      "required_count": 2,
+      "veto_blocks": true,
+      "allow_needs_changes": false,
+      "require_verified_domains": ["acme.com"],
+      "note_visibility": "host_only",
+      "approver_slots": [
+        { "id": "security", "label": "Security", "required": true, "require_verified_domain": "acme.com" },
+        { "id": "eng-lead", "label": "Eng Lead", "required": false, "require_verified_domain": "acme.com" },
+        { "id": "sre", "label": "SRE", "required": false, "require_verified_domain": "acme.com" }
+      ]
+    }
+  ],
+  "resolution": {
+    "locks_at": "2026-12-12T22:00:00Z",
+    "locks_label": "Closes in 2h",
+    "output_artifact": "decision_receipt"
+  }
+}

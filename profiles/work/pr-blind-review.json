@@ -1,0 +1,99 @@
+{
+  "title": "PR #482 · Billing Migration Blind Security Review",
+  "subtitle": "Independent sealed rubric across 3 audit models + Staff Security Engineer. Disagreements surface for human tie-breaker.",
+  "theme": "minimal",
+  "host_name": "Elena (Staff Security)",
+  "agent_note": "Each reviewer audits commit 9f81c2a independently. Citations must reference file and line numbers.",
+  "blocks": [
+    {
+      "id": "audit-context",
+      "type": "context",
+      "heading": "Audit Scope",
+      "entries": [
+        { "label": "Target", "value": "PR #482 · commit 9f81c2a (billing-worker v2.14)" },
+        { "label": "Quorum", "value": "4 sealed reviewers (3 review_auditor tokens + 1 Staff Security human)" },
+        { "label": "Tie-Breaker", "value": "Contested items adjudicated strictly by host in browser" }
+      ]
+    },
+    {
+      "id": "pr-rubric",
+      "type": "review",
+      "heading": "Blind Security & Correctness Rubric",
+      "subject": {
+        "title": "PR #482 · Billing Migration v2.14",
+        "summary": "Migrates invoice webhook verification and idempotent charge recording to the new worker queue.",
+        "artifact_ref": "PR #482 · commit 9f81c2a"
+      },
+      "visibility": "sealed_until_reveal",
+      "reveal_policy": {
+        "trigger": "quorum",
+        "quorum_count": 4
+      },
+      "agent_commit_policy": "scoped_token",
+      "auto_lock_on_unanimous_pass": false,
+      "items": [
+        {
+          "id": "sig-timing",
+          "label": "Constant-time HMAC verification on webhook signatures",
+          "detail": "Verify timingSafeEqual is used and timestamp replay window is <= 300s.",
+          "severity": "blocker"
+        },
+        {
+          "id": "idem-unique",
+          "label": "Idempotency key enforced atomically before external call",
+          "detail": "Ensure retries cannot double-bill on worker restart.",
+          "severity": "blocker"
+        },
+        {
+          "id": "pii-logs",
+          "label": "Zero customer tokens or secrets in structured logs",
+          "detail": "Inspect error handlers and fallback catch blocks.",
+          "severity": "blocker"
+        },
+        {
+          "id": "rollback-safe",
+          "label": "Schema migration is backward-compatible with v2.13",
+          "detail": "Confirm zero destructive column drops before canary cutover.",
+          "severity": "warn"
+        },
+        {
+          "id": "unit-coverage",
+          "label": "Edge-case tests cover partial failure & retry exhaustion",
+          "severity": "info"
+        }
+      ]
+    }
+  ],
+  "resolution": {
+    "output_artifact": "decision_receipt",
+    "on_lock_spawn": {
+      "condition": "review_passed",
+      "template": {
+        "title": "Deploy Gate · billing-worker v2.14",
+        "subtitle": "Spawned automatically after PR #482 blind review passed.",
+        "theme": "minimal",
+        "chain_label": "Deploy Gate",
+        "blocks": [
+          {
+            "id": "deploy-gate",
+            "type": "gate",
+            "heading": "Production Deploy Sign-Off",
+            "proposal": {
+              "title": "Promote billing-worker v2.14 (commit 9f81c2a) to production",
+              "summary": "Run additive migration 0042 and roll out billing-worker v2.14 across us-east and eu-west.",
+              "action_type": "production_deploy",
+              "artifact_ref": "commit 9f81c2a"
+            },
+            "required_count": 2,
+            "veto_blocks": true,
+            "approver_slots": [
+              { "id": "security", "label": "Security Lead", "required": true, "require_verified_domain": "acme.com" },
+              { "id": "eng-lead", "label": "Eng Lead", "required": false, "require_verified_domain": "acme.com" },
+              { "id": "sre", "label": "SRE On-Call", "required": false, "require_verified_domain": "acme.com" }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coordinationprotocol.org/schemas/v0.2/stage-request.schema.json",
+  "title": "StageRequestInput (v0.2)",
+  "description": "Assistant staging payload for POST /api/boards/{id}/stage covering all 13 v0.2 primitives. Assistant callers are always staged unless presenting a valid host-minted scoped agent token (Authorization: Bearer sact_...) on an explicitly allowlisted block op (lease worker ops, shortlist pile add_item, or sealed review submission), where actor identity is overwritten server-side from the token.",
+  "type": "object",
+  "required": ["actor_name", "actions"],
+  "additionalProperties": false,
+  "properties": {
+    "actor_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "household_label": { "type": "string", "maxLength": 80 },
+    "via_agent": { "type": "string", "maxLength": 40 },
+    "agent_name": { "type": "string", "maxLength": 40 },
+    "idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/VoteAction" },
+          { "$ref": "#/$defs/ClaimAction" },
+          { "$ref": "#/$defs/PoolAction" },
+          { "$ref": "#/$defs/CollectAction" },
+          { "$ref": "#/$defs/ProposeAction" },
+          { "$ref": "#/$defs/PileAction" },
+          { "$ref": "#/$defs/DrawAction" },
+          { "$ref": "#/$defs/AllocateAction" },
+          { "$ref": "#/$defs/ZopaAction" },
+          { "$ref": "#/$defs/GateAction" },
+          { "$ref": "#/$defs/LeaseAction" },
+          { "$ref": "#/$defs/BudgetAction" },
+          { "$ref": "#/$defs/ReviewAction" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "CommitmentCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "min_participants": { "type": "integer", "minimum": 2, "maximum": 500 },
+        "max_cost_cents": { "type": "integer", "minimum": 1 },
+        "requires_actor": { "type": "string", "minLength": 1, "maxLength": 64 }
+      }
+    },
+    "DuelComparison": {
+      "type": "object",
+      "required": ["a", "b", "winner"],
+      "additionalProperties": false,
+      "properties": {
+        "a": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "b": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "winner": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "round": { "type": "integer", "minimum": 1, "maximum": 5 }
+      }
+    },
+    "VoteAction": {
+      "type": "object",
+      "required": ["block_id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "vote" },
+        "values": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "enum": ["in", "if_needed", "out"] }
+        },
+        "ranked": { "type": "array", "items": { "type": "string", "maxLength": 64 } },
+        "veto_option_id": { "type": "string", "maxLength": 64 },
+        "comparisons": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": { "$ref": "#/$defs/DuelComparison" }
+        },
+        "champion_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "condition": {
+          "oneOf": [{ "$ref": "#/$defs/CommitmentCondition" }, { "type": "null" }]
+        }
+      }
+    },
+    "ClaimAction": {
+      "type": "object",
+      "required": ["block_id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "claim" },
+        "item_ids": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 64 } },
+        "weights": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 10 }
+        },
+        "note": { "type": "string", "maxLength": 200 },
+        "guest_email": { "type": "string", "maxLength": 120 },
+        "action": { "type": "string", "enum": ["claim", "unclaim"] },
+        "condition": {
+          "oneOf": [{ "$ref": "#/$defs/CommitmentCondition" }, { "type": "null" }]
+        }
+      }
+    },
+    "PoolAction": {
+      "type": "object",
+      "required": ["block_id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "pool" },
+        "amount_cents": { "type": "integer", "minimum": 0 },
+        "paid": { "type": "boolean" },
+        "note": { "type": "string", "maxLength": 200 },
+        "guest_email": { "type": "string", "maxLength": 120 }
+      }
+    },
+    "CollectAction": {
+      "type": "object",
+      "required": ["block_id", "type", "values"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "collect" },
+        "values": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "number"] }
+        }
+      }
+    },
+    "ProposeAction": {
+      "type": "object",
+      "required": ["block_id", "type", "option"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "propose" },
+        "option": {
+          "type": "object",
+          "required": ["label"],
+          "additionalProperties": false,
+          "properties": {
+            "label": { "type": "string", "minLength": 1, "maxLength": 140 },
+            "start_iso": { "type": "string", "maxLength": 64 },
+            "end_iso": { "type": "string", "maxLength": 64 },
+            "location": { "type": "string", "maxLength": 140 },
+            "detail": { "type": "string", "maxLength": 320 },
+            "amount_cents": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "rationale": { "type": "string", "maxLength": 280 }
+      }
+    },
+    "PileAction": {
+      "type": "object",
+      "required": ["block_id", "type", "op"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "pile" },
+        "op": {
+          "type": "string",
+          "enum": ["add_item", "remove_item", "toggle_upvote", "set_upvotes", "set_weight"]
+        },
+        "item": {
+          "type": "object",
+          "required": ["title"],
+          "additionalProperties": false,
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "maxLength": 32 },
+            "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "subtitle": { "type": "string", "maxLength": 100 },
+            "url": { "type": "string", "maxLength": 400 },
+            "note": { "type": "string", "maxLength": 180 },
+            "amount_cents": { "type": "integer", "minimum": 1, "maximum": 100000000 },
+            "paid_by_key": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "paid_by_name": { "type": "string", "minLength": 1, "maxLength": 48 },
+            "split_between": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 60,
+              "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+            }
+          }
+        },
+        "item_id": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "upvote_ids": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "minLength": 1, "maxLength": 32 }
+        },
+        "weight": { "type": "integer", "minimum": 0, "maximum": 10 }
+      }
+    },
+    "DrawAction": {
+      "type": "object",
+      "required": ["block_id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "draw" },
+        "action": {
+          "type": "string",
+          "enum": ["join", "update_hint", "leave", "pick"],
+          "default": "join"
+        },
+        "wishlist_hint": { "type": "string", "maxLength": 280 },
+        "no_thanks": { "type": "string", "maxLength": 160 },
+        "exclude_name": { "type": "string", "maxLength": 48 },
+        "codeword": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "picks": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      }
+    },
+    "AllocateAction": {
+      "type": "object",
+      "required": ["block_id", "type", "bids"],
+      "additionalProperties": false,
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "allocate" },
+        "bids": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100000000 }
+        }
+      }
+    },
+    "ZopaAction": {
+      "type": "object",
+      "required": ["block_id", "type", "party_id"],
+      "additionalProperties": false,
+      "description": "Always human_confirm_only. Raw bounds are scrubbed from staged records on confirm and erased from storage upon resolution or deadline expiry.",
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "zopa" },
+        "party_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "min_value": { "type": "integer", "minimum": -1000000000000, "maximum": 1000000000000 },
+        "max_value": { "type": "integer", "minimum": -1000000000000, "maximum": 1000000000000 }
+      }
+    },
+    "GateAction": {
+      "type": "object",
+      "required": ["block_id", "type", "decision", "proposal_hash"],
+      "additionalProperties": false,
+      "description": "Permanently human_confirm_only; scoped agent tokens and assistants cannot commit gate sign-offs.",
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "gate" },
+        "decision": { "type": "string", "enum": ["approve", "reject", "needs_changes"] },
+        "proposal_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "slot_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "note": { "type": "string", "maxLength": 280 }
+      }
+    },
+    "LeaseAction": {
+      "type": "object",
+      "required": ["block_id", "type", "op", "task_id"],
+      "additionalProperties": false,
+      "description": "Worker ops (acquire, heartbeat, release, submit_artifact). May commit directly when block.agent_commit_policy is scoped_token and caller presents a valid lease_worker Bearer token. Human accept/reject occurs strictly via POST /api/boards/{id}/lease-review.",
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "lease" },
+        "op": { "type": "string", "enum": ["acquire", "heartbeat", "release", "submit_artifact"] },
+        "task_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "artifact": {
+          "type": "object",
+          "required": ["summary"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+            "url": { "type": "string", "maxLength": 400 },
+            "content_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "metadata": {
+              "type": "object",
+              "additionalProperties": { "type": ["string", "number", "boolean"] }
+            }
+          }
+        }
+      }
+    },
+    "BudgetAction": {
+      "type": "object",
+      "required": ["block_id", "type", "allocations"],
+      "additionalProperties": false,
+      "description": "Always human_confirm_only. Sum of allocations must not exceed credits_per_actor.",
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "budget" },
+        "allocations": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 1000 }
+        }
+      }
+    },
+    "ReviewAction": {
+      "type": "object",
+      "required": ["block_id", "type", "subject_hash", "findings"],
+      "additionalProperties": false,
+      "description": "Blind per-item rubric verdicts against immutable subject_hash. May commit sealed findings via a host-minted review_auditor Bearer token (1 actor slot per token); human tie-breaker adjudication stays strictly requireHostPerson.",
+      "properties": {
+        "block_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "const": "review" },
+        "subject_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "findings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["verdict"],
+            "additionalProperties": false,
+            "properties": {
+              "verdict": { "type": "string", "enum": ["pass", "flag", "fail", "abstain"] },
+              "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+              "citation": { "type": "string", "maxLength": 400 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

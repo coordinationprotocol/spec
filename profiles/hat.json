@@ -1,0 +1,38 @@
+{
+  "title": "Holiday Gift Exchange Hat",
+  "subtitle": "Join with your name and optional wishlist hint — even the host cannot see who drew whom.",
+  "theme": "hat",
+  "host_name": "Maya",
+  "blocks": [
+    {
+      "id": "rules",
+      "type": "context",
+      "heading": "Exchange Rules",
+      "entries": [
+        { "label": "Spending Cap", "value": "$40 max" },
+        { "label": "Privacy", "value": "Self-join only; viewer-private reveal in your own browser" }
+      ],
+      "guardrails": {
+        "budget_cap_cents": 4000,
+        "no_thanks": ["Scented candles", "Gift cards"]
+      }
+    },
+    {
+      "id": "secret-santa",
+      "type": "draw",
+      "heading": "Name Draw",
+      "mode": "secret_santa",
+      "enrollment": "self_join",
+      "visibility": "sealed_until_reveal",
+      "avoid_reciprocal": true,
+      "exclusions": [
+        ["Maya", "Devon"],
+        ["Sam", "Priya"]
+      ],
+      "hint_prompt": "Two things you'd love under $40 (and one no-thanks)",
+      "reveal_policy": {
+        "trigger": "manual"
+      }
+    }
+  ]
+}

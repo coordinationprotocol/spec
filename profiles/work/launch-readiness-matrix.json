@@ -1,0 +1,44 @@
+{
+  "title": "Joint Partner Launch · 5-Team Readiness Matrix",
+  "subtitle": "Each lead marks Ready or Needs Changes (reversible blocker). Gate clears and mints a Signed Receipt when all 5 slots approve.",
+  "theme": "minimal",
+  "host_name": "Launch Producer",
+  "blocks": [
+    {
+      "id": "launch-overview",
+      "type": "context",
+      "heading": "Launch Checklist Context",
+      "entries": [
+        { "label": "Target Go-Live", "value": "Tue Dec 15 · 9:00 AM PT" },
+        { "label": "Blocker Rule", "value": "needs_changes holds the gate open with a blocker note without locking; flip to approve once resolved" }
+      ]
+    },
+    {
+      "id": "readiness-gate",
+      "type": "gate",
+      "heading": "Cross-Org Go-Live Sign-Off",
+      "proposal": {
+        "title": "Approve Joint Launch Package v1.0 (App + Partner Webhook + Press Copy)",
+        "summary": "Confirms production readiness across Engineering, Security, Legal, GTM, and Partner Corp before flipping public DNS and publishing press assets.",
+        "action_type": "launch_readiness",
+        "artifact_ref": "Launch Bundle SHA 7c12d9e"
+      },
+      "required_count": 5,
+      "veto_blocks": false,
+      "allow_needs_changes": true,
+      "note_visibility": "open",
+      "approver_slots": [
+        { "id": "eng", "label": "Engineering", "required": true, "require_verified_domain": "acme.com" },
+        { "id": "security", "label": "Security", "required": true, "require_verified_domain": "acme.com" },
+        { "id": "legal", "label": "Legal", "required": true, "require_verified_domain": "acme.com" },
+        { "id": "gtm", "label": "GTM / Comms", "required": true, "require_verified_domain": "acme.com" },
+        { "id": "partner", "label": "Partner Corp Lead", "required": true, "require_verified_domain": "partner.io" }
+      ]
+    }
+  ],
+  "resolution": {
+    "locks_at": "2026-12-15T16:30:00Z",
+    "locks_label": "Closes 8:30 AM PT",
+    "output_artifact": "decision_receipt"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "sundry-work": {
+      "transport": "streamable-http",
+      "url": "https://sundry.to/api/mcp?profile=work",
+      "description": "Coordination Protocol v0.2 Work Profile (zopa, gate, lease, budget, review, receipts, shared board tools)"
+    }
+  }
+}

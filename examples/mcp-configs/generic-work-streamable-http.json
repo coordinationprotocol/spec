@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "sundry-work": {
+      "type": "streamable-http",
+      "url": "https://sundry.to/api/mcp?profile=work",
+      "headers": {
+        "Accept": "application/json"
+      }
+    }
+  }
+}

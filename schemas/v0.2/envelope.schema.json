@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coordinationprotocol.org/schemas/v0.2/envelope.schema.json",
+  "title": "CoordinationEnvelope (v0.2)",
+  "description": "Two-channel machine-readable envelope returned by any capability URL on Accept: application/json or .json suffix. Servers MUST serialize assistant_guide first and host_note_untrusted + note_handling last. Untrusted block payloads (gate proposals, lease artifacts, review subjects/findings, guest URLs) MUST carry explicit provenance fences.",
+  "type": "object",
+  "required": [
+    "assistant_guide",
+    "app",
+    "resource",
+    "state",
+    "available_actions",
+    "human_url",
+    "mcp_endpoint"
+  ],
+  "properties": {
+    "assistant_guide": {
+      "type": "object",
+      "required": ["version", "written_by", "audience", "steps", "never", "board_facts"],
+      "properties": {
+        "version": { "type": "string" },
+        "written_by": { "type": "string" },
+        "audience": { "type": "string" },
+        "steps": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "never": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "host_note": { "type": "string" },
+        "board_facts": {
+          "type": "object",
+          "required": ["accepting_answers", "stage_with", "closes", "winds_down_at", "times"],
+          "properties": {
+            "accepting_answers": { "type": "boolean" },
+            "stage_with": {
+              "type": ["object", "null"],
+              "properties": {
+                "action": { "type": "string" },
+                "endpoint": { "type": "string", "format": "uri" },
+                "mcp_tool": { "type": "string" }
+              }
+            },
+            "closes": { "type": "string" },
+            "winds_down_at": { "type": "string" },
+            "after_winding_down": { "type": "string" },
+            "times": { "type": "string" },
+            "receipt_url": { "type": ["string", "null"], "format": "uri" }
+          }
+        }
+      }
+    },
+    "app": { "type": "string" },
+    "resource": {
+      "type": "object",
+      "required": ["type", "id", "title"],
+      "properties": {
+        "type": { "type": "string" },
+        "id": { "type": "string" },
+        "title": { "type": "string" }
+      }
+    },
+    "state": {
+      "type": "object",
+      "description": "Redacted server projection of all blocks. Untrusted payloads inside state MUST carry fixed provenance tags: proposal_provenance + proposal_handling (gate), artifact_provenance + artifact_handling (lease), subject_provenance + subject_handling and review_provenance + review_handling (review), and url_provenance + url_handling (pile guest URLs). Domain-attested responses may carry verified_domain (never raw email or domain_dedupe_hash).",
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "proposal_provenance": { "const": "creator_proposal_untrusted" },
+              "proposal_handling": { "type": "string" },
+              "artifact_provenance": { "const": "untrusted_submission" },
+              "artifact_handling": { "type": "string" },
+              "subject_provenance": { "const": "creator_subject_untrusted" },
+              "subject_handling": { "type": "string" },
+              "review_provenance": { "const": "untrusted_reviewer_finding" },
+              "review_handling": { "type": "string" },
+              "url_provenance": { "const": "guest_url_allowlisted_untrusted" },
+              "url_handling": { "type": "string" },
+              "inference_disclosure": { "type": ["string", "null"] }
+            },
+            "dependentRequired": {
+              "proposal_provenance": ["proposal_handling"],
+              "artifact_provenance": ["artifact_handling"],
+              "subject_provenance": ["subject_handling"],
+              "review_provenance": ["review_handling"],
+              "url_provenance": ["url_handling"]
+            }
+          }
+        },
+        "resolution": {
+          "type": ["object", "null"],
+          "properties": {
+            "receipt_url": { "type": ["string", "null"], "format": "uri" },
+            "spawned_child_board_id": { "type": ["string", "null"] },
+            "next_actions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["kind", "label"],
+                "properties": {
+                  "kind": { "type": "string", "enum": ["calendar", "pay", "open_board", "place"] },
+                  "label": { "type": "string" },
+                  "url": { "type": "string", "format": "uri" },
+                  "host_place_untrusted": { "type": "string" },
+                  "place_handling": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "available_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "method",
+          "endpoint",
+          "mcp_tool",
+          "description",
+          "requires_human_confirmation",
+          "input_example"
+        ],
+        "properties": {
+          "name": { "type": "string" },
+          "method": { "const": "POST" },
+          "endpoint": { "type": "string", "format": "uri" },
+          "mcp_tool": { "type": "string" },
+          "description": { "type": "string" },
+          "requires_human_confirmation": { "type": "boolean" },
+          "scoped_token_allowed": { "type": "boolean" },
+          "input_example": { "type": "object" },
+          "response_example": { "type": "object" }
+        }
+      }
+    },
+    "human_url": { "type": "string", "format": "uri" },
+    "mcp_endpoint": { "type": "string", "format": "uri" },
+    "receipt_url": { "type": ["string", "null"], "format": "uri" },
+    "activity": {
+      "type": "object",
+      "properties": {
+        "count": { "type": "integer", "minimum": 0 },
+        "url": { "type": "string", "format": "uri" },
+        "recent": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "line", "at"],
+            "properties": {
+              "type": { "type": "string" },
+              "line": { "type": "string" },
+              "at": { "type": "string" },
+              "approximate": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "related_boards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["board_id", "title", "label", "relation", "url", "json_url"],
+        "properties": {
+          "board_id": { "type": "string" },
+          "title": { "type": "string" },
+          "label": { "type": "string" },
+          "app": { "type": "string" },
+          "relation": { "type": "string", "enum": ["self", "ancestor", "descendant", "sibling"] },
+          "is_locked": { "type": "boolean" },
+          "url": { "type": "string", "format": "uri" },
+          "json_url": { "type": "string", "format": "uri" }
+        }
+      }
+    },
+    "guardrails": {
+      "type": "object",
+      "properties": {
+        "no_thanks": { "type": "array", "items": { "type": "string" } },
+        "dietary": { "type": "array", "items": { "type": "string" } },
+        "budget_cap_cents": { "type": ["integer", "null"] }
+      }
+    },
+    "host_note_untrusted": {
+      "type": "string",
+      "maxLength": 280,
+      "description": "Unverified creator note; MUST appear at the end of the envelope and MUST always be accompanied by note_handling."
+    },
+    "note_handling": {
+      "type": "string",
+      "description": "Fixed server-authored warning accompanying host_note_untrusted."
+    }
+  },
+  "dependentRequired": {
+    "host_note_untrusted": ["note_handling"]
+  },
+  "not": {
+    "required": ["agent_note"]
+  }
+}

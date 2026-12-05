@@ -1,0 +1,60 @@
+{
+  "title": "Auth Refactor · Multi-Agent Sprint Bench",
+  "subtitle": "DAG-ordered work slices with 15-min TTL leases. Coding agents acquire & submit; tech lead accepts in browser.",
+  "theme": "minimal",
+  "host_name": "Marcus (Tech Lead)",
+  "agent_note": "Run npm run test:engine before submit_artifact. Keep PRs scoped to a single task slice.",
+  "blocks": [
+    {
+      "id": "bench-rules",
+      "type": "context",
+      "heading": "Bench Guardrails",
+      "entries": [
+        { "label": "Workers", "value": "Claude Code, Cursor, Codex (each holds its own sact_... lease_worker token)" },
+        { "label": "Lease TTL", "value": "15 minutes with quiet heartbeats; crashed workers auto-release" },
+        { "label": "Acceptance", "value": "Human tech lead accepts or rejects each artifact in browser" }
+      ]
+    },
+    {
+      "id": "sprint-bench",
+      "type": "lease",
+      "heading": "Refactor Task DAG",
+      "lease_ttl_seconds": 900,
+      "max_active_per_actor": 2,
+      "agent_commit_policy": "scoped_token",
+      "artifact_url_policy": "code_allowlist",
+      "auto_lock_when_all_accepted": true,
+      "tasks": [
+        {
+          "id": "schema-types",
+          "title": "Define session token Zod schemas & error codes",
+          "detail": "Add strict schema validation with zero new database tables.",
+          "priority": "high"
+        },
+        {
+          "id": "token-verify",
+          "title": "Implement constant-time token verifier & unit tests",
+          "detail": "Pure functions + deterministic test suite.",
+          "depends_on": ["schema-types"],
+          "priority": "high"
+        },
+        {
+          "id": "route-wiring",
+          "title": "Wire token verification into write routes",
+          "detail": "Update authority table and route-authority tests.",
+          "depends_on": ["token-verify"],
+          "priority": "normal"
+        },
+        {
+          "id": "docs-runbook",
+          "title": "Update rotation runbook & conformance vector",
+          "depends_on": ["route-wiring"],
+          "priority": "low"
+        }
+      ]
+    }
+  ],
+  "resolution": {
+    "output_artifact": "decision_receipt"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Interview Debrief · Head of AI (Zero-Login Mixed Panel)",
+  "subtitle": "Internal interviewers and external advisors seal independent scorecards before the debrief. Auto-purges in 14 days.",
+  "theme": "minimal",
+  "host_name": "Hiring Lead",
+  "ttl_days": 14,
+  "known_participants": ["Alex (CEO)", "Priya (VP Eng)", "Sam (Staff ML)", "Dr. Chen (External Advisor)", "Nora (External Advisor)"],
+  "blocks": [
+    {
+      "id": "role-rubric",
+      "type": "context",
+      "heading": "Role Rubric",
+      "entries": [
+        { "label": "Role", "value": "Head of AI · Systems + Applied Evals + Team Leadership" },
+        { "label": "Privacy", "value": "Zero ATS logins required for external advisors; scorecards unseal together at quorum 5/5" }
+      ]
+    },
+    {
+      "id": "hire-signal",
+      "type": "vote",
+      "heading": "Hire Recommendation (Sealed)",
+      "mode": "ranked",
+      "visibility": "sealed_until_reveal",
+      "reveal_policy": {
+        "trigger": "quorum",
+        "quorum_count": 5
+      },
+      "options": [
+        { "id": "strong-hire", "label": "Strong Hire" },
+        { "id": "hire", "label": "Hire" },
+        { "id": "lean-no", "label": "Lean No" },
+        { "id": "no-hire", "label": "No Hire" }
+      ]
+    },
+    {
+      "id": "evidence",
+      "type": "collect",
+      "heading": "Structured Evidence (Sealed)",
+      "visibility": "sealed_until_reveal",
+      "reveal_policy": {
+        "trigger": "quorum",
+        "quorum_count": 5
+      },
+      "fields": [
+        { "id": "strongest", "label": "Strongest concrete evidence", "kind": "text", "placeholder": "Deep production eval instincts, crisp tradeoff framing" },
+        { "id": "concern", "label": "Biggest concern or risk", "kind": "text", "placeholder": "Limited experience managing 20+ org" },
+        { "id": "followup", "label": "Backchannel / follow-up check", "kind": "text", "placeholder": "Ask former VP Eng about hiring pace" }
+      ]
+    }
+  ]
+}
