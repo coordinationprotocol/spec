@@ -567,7 +567,7 @@
           <li><strong>Human Surface (<code>text/html</code>):</strong>
             <ul>
               <li><span class="kw">MUST</span> emit an HTTP <code>Link</code> header pointing to the JSON representation:<br><code>Link: &lt;{absolute_url}.json&gt;; rel="alternate"; type="application/json"</code></li>
-              <li><span class="kw">MUST</span> include <code>Vary: Accept</code>.</li>
+              <li><span class="kw">MUST</span> include <code>Vary: Accept</code> (or <code>Cache-Control: no-store</code> on uncacheable dynamic HTML responses so shared caches never conflate HTML and JSON).</li>
               <li><span class="kw">SHOULD</span> emit <code>X-Robots-Tag: noindex, nofollow</code> (or <code>&lt;meta name="robots" content="noindex"&gt;</code>) for user-created capability links.</li>
               <li><span class="kw">SHOULD</span> embed a <code>&lt;script type="application/ld+json"&gt;</code> block mirroring the envelope's guide, guardrails, state, and primary staging action.</li>
               <li><span class="kw">SHOULD</span> display a plain-language notice instructing browser-driving assistants not to press buttons directly and to use the <code>.json</code> surface instead.</li>

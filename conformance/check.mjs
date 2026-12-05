@@ -614,16 +614,20 @@ async function main() {
   });
 
   // 3. Dual-surface discovery on a sample capability URL
-  await check(`HTML surface emits Link alternate header + Vary + JSON-LD (${sampleBoardPath})`, async () => {
+  await check(`HTML surface emits Link alternate header + cache safety + JSON-LD (${sampleBoardPath})`, async () => {
     const res = await fetch(`${baseUrl}${sampleBoardPath}`, { headers: { Accept: "text/html" } });
     assert(res.ok, `HTTP ${res.status}`);
     const link = res.headers.get("link") || "";
     const vary = res.headers.get("vary") || "";
+    const cacheControl = (res.headers.get("cache-control") || "").toLowerCase();
     assert(link.includes('rel="alternate"') && link.includes('type="application/json"'), `missing Link alternate: ${link}`);
-    assert(vary.toLowerCase().includes("accept"), `missing Vary: Accept (${vary})`);
+    const cacheSafe = vary.toLowerCase().includes("accept") || cacheControl.includes("no-store");
+    assert(cacheSafe, `missing Vary: Accept or Cache-Control: no-store (vary="${vary}", cache-control="${cacheControl}")`);
     const html = await res.text();
     assert(html.includes('type="application/ld+json"'), "missing embedded JSON-LD");
-    return "Link + Vary + JSON-LD present";
+    return vary.toLowerCase().includes("accept")
+      ? "Link + Vary: Accept + JSON-LD present"
+      : "Link + Cache-Control: no-store + JSON-LD present";
   });
 
   let sampleEnvelope = null;

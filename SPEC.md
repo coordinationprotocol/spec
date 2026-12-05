@@ -46,7 +46,7 @@ Every board capability URL (e.g., `/b/{id}`) **MUST** serve both humans and assi
 1. **Human Surface (`text/html`):**
    - **MUST** emit an HTTP `Link` header pointing to the JSON representation:
      `Link: <{absolute_url}.json>; rel="alternate"; type="application/json"`
-   - **MUST** include `Vary: Accept`.
+   - **MUST** include `Vary: Accept` (or `Cache-Control: no-store` on uncacheable dynamic HTML responses so shared caches never conflate HTML and JSON).
    - **SHOULD** emit `X-Robots-Tag: noindex, nofollow` (or `<meta name="robots" content="noindex">`) for user-created capability links so private group and work links are not indexed by search engines.
    - **SHOULD** embed a `<script type="application/ld+json">` block mirroring the envelope's guide, guardrails, state, and primary staging action.
    - **SHOULD** display a plain-language notice instructing browser-driving assistants not to press buttons directly and to use the `.json` surface instead.
